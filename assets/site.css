@@ -1,0 +1,45 @@
+.qv-card{display:block;background:var(--qv-white);border:1px solid var(--qv-line);border-radius:var(--qv-radius);
+ padding:1rem 1.1rem;box-shadow:var(--qv-shadow);transition:transform .15s ease,box-shadow .15s ease}
+.qv-card:hover{transform:translateY(-2px);box-shadow:var(--qv-shadow-2);border-color:var(--qv-gold-soft)}
+.qv-card-t{display:block;font-family:var(--qv-font-head);font-weight:700;font-size:1.05rem;color:var(--qv-deep)}
+.qv-card-s{display:block;color:var(--qv-muted);font-size:.85rem;margin-top:.2rem}
+.qv-rows{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
+.qv-rows-2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.qv-row{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--qv-line);
+ border-radius:var(--qv-radius-sm);padding:.5rem .8rem;color:var(--qv-ink)}
+.qv-row:hover{border-color:var(--qv-gold-soft);background:var(--qv-ivory);color:var(--qv-deep)}
+.qv-row .qv-num{flex:0 0 2rem;text-align:center;color:var(--qv-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.qv-row .nm{flex:1;font-weight:600;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qv-row .sz{color:var(--qv-muted);font-size:.78rem;white-space:nowrap}
+.qv-player{background:#fff;border:1px solid var(--qv-line);border-radius:var(--qv-radius);padding:1rem 1.1rem;margin:0 0 1rem}
+.qv-player audio{width:100%;direction:ltr;display:block}
+.qv-player-foot{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;color:var(--qv-muted);margin-top:.6rem;flex-wrap:wrap}
+.qv-section-head .qv-count{color:var(--qv-muted);font-size:.85rem}
+.qv-ways{list-style:none;margin:-.15rem 0 .45rem;padding:0 .7rem;font-size:.78rem;color:var(--qv-muted)}
+.qv-ways a{color:var(--qv-emerald)}
+.qv-statslist li>a{display:block;color:inherit}
+.qv-video{position:relative;max-width:720px;margin:0 auto 1rem;background:#000;border-radius:var(--qv-radius);overflow:hidden}
+.qv-video iframe,.qv-video img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
+.qv-video-btn{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer}
+.qv-video-play{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;color:#fff;
+ text-shadow:0 2px 12px rgba(0,0,0,.6);background:rgba(0,0,0,.18)}
+.qv-video-btn:hover .qv-video-play{background:rgba(0,0,0,.32)}
+.qv-statslist small{display:block;font-size:.72rem;line-height:1.5;opacity:.72;font-weight:400;white-space:normal}
+.qv-statslist{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.qv-statslist li{flex:1 1 150px;max-width:220px}
+@media(max-width:640px){.qv-statslist li{flex:1 1 calc(33.33% - .6rem);max-width:none;min-width:0}}
+@media(max-width:400px){.qv-statslist li{flex:1 1 calc(50% - .6rem)}}
+.qv-section .qv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+.qv-fact span{display:block;font-size:.78rem;color:var(--qv-muted);margin-bottom:.15rem}
+.qv-fact strong{display:block;font-size:.95rem;color:var(--qv-deep);font-weight:700}
+@media(min-width:900px){.qv-footer-grid{grid-template-columns:1.6fr 1fr 1fr}}
+.qv-statslist li>a{display:flex;flex-direction:column;align-items:center;gap:.15rem;text-decoration:none}
+.qv-rtile{display:flex;flex-direction:column;align-items:center;gap:.3rem;background:#fff;border:1px solid var(--qv-line);
+ border-radius:var(--qv-radius);padding:.85rem .5rem;text-align:center;color:var(--qv-ink);transition:.15s}
+.qv-rtile:hover{border-color:var(--qv-gold-soft);box-shadow:var(--qv-shadow);transform:translateY(-2px)}
+.qv-rtile-av{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
+ background:linear-gradient(135deg,var(--qv-gold),#a8842f);color:var(--qv-deep);font-family:var(--qv-font-head);
+ font-weight:700;font-size:1.25rem;line-height:1}
+.qv-rtile-n{font-weight:700;font-size:.92rem;line-height:1.35}
+.qv-rtile-c{font-size:.74rem;color:var(--qv-muted)}
+@media(max-width:640px){.qv-grid-reciter{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
