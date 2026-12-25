@@ -1046,3 +1046,6 @@ body.qv-has-mini { padding-bottom: 120px; }
 /* ترتيب أزرار الشريط: السابق على يمين التشغيل، التالي على يساره (RTL) */
 .qv-mini .qv-mini-ctrls > .qv-mini-prev { order: 3 !important; }
 .qv-mini .qv-mini-ctrls > .qv-mini-next { order: 1 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-prev { order: 1 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-p { order: 2 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-next { order: 3 !important; }
