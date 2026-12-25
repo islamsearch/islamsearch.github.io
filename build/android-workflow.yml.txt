@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['twa-manifest.json', '.github/workflows/android.yml', '.github/workflows/android.yml.txt']
+    paths: ['twa-manifest.json', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
@@ -22,8 +22,8 @@ jobs:
         run: npm install -g @bubblewrap/cli
       - name: Build and sign APK
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: 'JrRHgoJfUNkFngEFTTq4'
-          BUBBLEWRAP_KEY_PASSWORD: 'JrRHgoJfUNkFngEFTTq4'
+          BUBBLEWRAP_KEYSTORE_PASSWORD: 'tartil-build'
+          BUBBLEWRAP_KEY_PASSWORD: 'tartil-build'
         run: |
           bubblewrap build --skipPwaValidation --signingKeyPath=./tartil.keystore --signingKeyAlias=tartil
           ls -l
