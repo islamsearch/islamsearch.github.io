@@ -20,19 +20,31 @@ jobs:
           java-version: '17'
       - name: Install bubblewrap
         run: npm install -g @bubblewrap/cli
+      - name: Configure bubblewrap to use the runner JDK and SDK
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<JSON
+          {"jdkPath":"$JAVA_HOME","androidSdkPath":"/usr/local/lib/android/sdk"}
+          JSON
+          cat "$HOME/.bubblewrap/config.json"
+          ls -d "$JAVA_HOME" /usr/local/lib/android/sdk
       - name: Build and sign APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: 'tartil-build'
           BUBBLEWRAP_KEY_PASSWORD: 'tartil-build'
         run: |
           unset ANDROID_SDK_ROOT
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           yes | bubblewrap build --skipPwaValidation
-          ls -l
+      - name: Locate APK
+        run: find . -name "*.apk" -exec ls -l {} \;
       - name: Publish release asset
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: Tartil Android APK
           body: أحدث نسخة من تطبيق Tartil للأندرويد (TWA).
-          files: app-release-signed.apk
-          fail_on_unmatched_files: false
+          files: |
+            **/*.apk
+          fail_on_unmatched_files: true
