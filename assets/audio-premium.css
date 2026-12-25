@@ -1082,3 +1082,31 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-mini.expanded .qv-full { grid-template-columns: 380px 560px; column-gap: 56px; }
   .qv-full > .qv-hero { width: 380px; }
 }
+
+/* سطح المكتب: تكبير التخطيط ليستغل الشاشة */
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full { grid-template-columns: 380px 520px; column-gap: 48px; row-gap: 18px; }
+  .qv-full > .qv-hero { width: 380px; }
+  .qv-full > .qv-info { padding: 20px 24px 22px; }
+  .qv-full > .qv-bar { padding: 20px 24px 22px; }
+  .qv-full > .qv-nextrow { padding: 14px 18px; }
+  .qv-info-latin { font-size: 20px; }
+  .qv-info-chips { margin-top: 12px; }
+  .qv-chip2 { height: 30px; font-size: 13px; padding: 0 13px; }
+  .qv-bar-title { font-size: 19px; }
+  .qv-bar-state { font-size: 12px; padding: 4px 12px; }
+  .qv-t { font-size: 13px; }
+  .qv-bar-times { margin-top: 14px; }
+  .qv-bar-ctrls { margin-top: 16px; }
+  .qv-cbtn { width: 50px; height: 50px; }
+  .qv-cbtn.qv-big { width: 66px; height: 66px; }
+  .qv-q-k { font-size: 11px; }
+  .qv-q-t { font-size: 15px; }
+  .qv-q-go { height: 36px; font-size: 13px; padding: 0 16px; }
+  .qv-head { max-width: 948px; }
+}
+@media (min-width: 1500px) {
+  .qv-mini.expanded .qv-full { grid-template-columns: 430px 620px; column-gap: 64px; }
+  .qv-full > .qv-hero { width: 430px; }
+  .qv-full > .qv-head { max-width: 1114px; }
+}
