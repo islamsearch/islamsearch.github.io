@@ -21,7 +21,7 @@
   var chips = document.getElementById('schips');
   var form = document.getElementById('sform');
   var input = document.getElementById('q');
-  var data = null, hidx = null, hloading = false, loading = false;
+  var data = null, loading = false;
   var st = { topic: null, type: null, reciter: null, riwayah: null, surah: null, juz: null,
              kind: null, book: null, page: null, qtext: '' };
   /* الحالة بتيجي من الرابط في أي صفحة */
@@ -67,14 +67,6 @@
       loading = false;
       panel.innerHTML = '<div class="qv-panel-load">تعذّر تحميل الفلتر. جرّب تحديث الصفحة.</div>';
     });
-  }
-  function loadHidx(cb) {
-    if (hidx) { cb(); return; }
-    if (hloading) return;
-    hloading = true;
-    fetch('data/hadith_index.json').then(function (r) { return r.json(); }).then(function (d) {
-      hidx = d; hloading = false; cb();
-    }).catch(function () { hloading = false; cb(); });
   }
 
   /* ---------- الحساب ---------- */
@@ -171,8 +163,7 @@
   function render() {
     panel.innerHTML = '';
     if (!st.topic) renderTopics();
-    else if (st.topic === 'quran') renderQuran();
-    else renderHadith();
+    else renderQuran();
     paint();
     subs.forEach(function (f) { try { f(); } catch (e) {} });
   }
@@ -348,76 +339,6 @@
     panel.appendChild(foot());
   }
 
-  function renderHadith() {
-    panel.appendChild(head('الحديث'));
-    var tree = el('div', 'qv-tree');
-    var books = data.hadith.books;
-
-    tree.appendChild(branch('book', 'الكتاب', st.book,
-      books.map(function (b) { return { n: b.n, c: b.c, v: b.n, on: st.book === b.n }; }),
-      function (v) { st.book = v; st.page = null; ui.br = null; render(); },
-      function () { st.book = null; st.page = null; ui.br = null; render(); }, true));
-
-    var bk = books.filter(function (b) { return b.n === st.book; })[0];
-    if (bk) {
-      tree.appendChild(branch('page', 'الصفحة', st.page ? 'صفحة ' + st.page : '',
-        bk.p.map(function (p) { return { n: 'صفحة ' + p.n, c: p.c, v: p.n, on: st.page === p.n }; }),
-        function (v) { st.page = v; ui.br = null; render(); },
-        function () { st.page = null; ui.br = null; render(); }, true));
-    }
-
-    /* بحث في النص: نتايج حقيقية من فهرس الأحاديث */
-    var openT = ui.br === 'text';
-    var row = el('div', 'qv-br' + (openT ? ' open' : ''));
-    var h = el('button', 'qv-brh');
-    h.type = 'button';
-    h.appendChild(el('span', 'qv-brn', 'بحث في النص'));
-    h.appendChild(el('span', 'qv-brv' + (st.qtext ? ' on' : ''), st.qtext || 'اكتب كلمة'));
-    h.addEventListener('click', function () { ui.br = openT ? null : 'text'; render(); });
-    row.appendChild(h);
-    if (openT) {
-      var body = el('div', 'qv-brb');
-      var tin = el('input', 'qv-brs');
-      tin.type = 'search';
-      tin.placeholder = 'اكتب كلمة من الحديث…';
-      tin.value = st.qtext;
-      var res = el('div', 'qv-hres');
-      body.appendChild(tin); body.appendChild(res);
-      row.appendChild(body);
-      var timer = null;
-      function run() {
-        var q = norm(st.qtext);
-        res.innerHTML = '';
-        if (q.length < 2) { res.appendChild(el('div', 'qv-panel-load', 'اكتب حرفين على الأقل.')); return; }
-        if (!hidx) { res.appendChild(el('div', 'qv-panel-load', 'جارٍ التحميل…')); loadHidx(run); return; }
-        var out = 0;
-        hidx.items.forEach(function (it) {
-          if (out >= 25) return;
-          var b = hidx.books[it[0]];
-          if (st.book && b.n !== st.book) return;
-          if (st.page && it[1] !== st.page) return;
-          if (norm(it[3]).indexOf(q) < 0) return;
-          out++;
-          var a = el('a');
-          a.href = 'hadith/' + b.s + '/p' + it[1] + '/';
-          a.appendChild(el('b', null, b.n + ' · صفحة ' + it[1] + ' · حديث ' + it[2]));
-          a.appendChild(el('span', null, it[3].slice(0, 150) + (it[3].length > 150 ? '…' : '')));
-          res.appendChild(a);
-        });
-        if (!out) res.appendChild(el('div', 'qv-panel-load', 'مفيش حديث فيه الكلمة دي.'));
-      }
-      tin.addEventListener('input', function () {
-        st.qtext = tin.value;
-        clearTimeout(timer); timer = setTimeout(run, 220);
-      });
-      setTimeout(function () { run(); }, 30);
-    }
-    tree.appendChild(row);
-
-    panel.appendChild(tree);
-    panel.appendChild(foot());
-  }
-
   function foot() {
     var f = el('div', 'qv-panel-f');
     var clear = el('button', 'qv-btn-clear', 'مسح');
@@ -449,11 +370,6 @@
       if (st.juz) qp.push('juz=' + st.juz);
       if (st.kind) qp.push('kind=' + encodeURIComponent(st.kind));
     }
-    if (st.topic === 'hadith') {
-      if (st.book) qp.push('book=' + encodeURIComponent(st.book));
-      if (st.page) qp.push('page=' + st.page);
-      if (st.qtext) qp.push('q=' + encodeURIComponent(st.qtext));
-    }
     if (!qp.length) return '/search/';
     return '/search/?' + qp.join('&');
   }
@@ -483,10 +399,6 @@
       if (st.kind) chip(st.kind, function () { st.kind = null; });
       if (st.surah) chip(data.quran.surahs[st.surah - 1].n, function () { st.surah = null; });
       if (st.juz) chip(data.quran.juzs[st.juz - 1].n, function () { st.juz = null; });
-    }
-    if (st.topic === 'hadith') {
-      if (st.book) chip(st.book, function () { st.book = null; st.page = null; });
-      if (st.page) chip('صفحة ' + st.page, function () { st.page = null; });
     }
     box.classList.toggle('has-chips', chips.children.length > 0);
   }
