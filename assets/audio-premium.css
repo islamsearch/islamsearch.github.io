@@ -1036,3 +1036,10 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-mini .qv-mini-time { font-size: 11.5px; }
   .qv-mini .qv-mini-ctrls { grid-area: ctrls; justify-content: center; gap: 7px; }
 }
+
+/* سطح المكتب: عمود مركزي بعرض معقول + توسيط رأسي */
+@media (min-width: 900px) {
+  .qv-full { justify-content: center; }
+  .qv-head { width: min(520px, 100%); margin-inline: auto; }
+}
+@media (max-width: 899px) { .qv-full { justify-content: flex-start; } }
