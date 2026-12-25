@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://islamsearch.github.io/</loc></url>
+<url><loc>https://islamsearch.github.io/about/</loc></url>
+<url><loc>https://islamsearch.github.io/contact/</loc></url>
+<url><loc>https://islamsearch.github.io/cookies/</loc></url>
 <url><loc>https://islamsearch.github.io/juz/</loc></url>
 <url><loc>https://islamsearch.github.io/juz/1/</loc></url>
 <url><loc>https://islamsearch.github.io/juz/10/</loc></url>
@@ -32,6 +35,7 @@
 <url><loc>https://islamsearch.github.io/juz/7/</loc></url>
 <url><loc>https://islamsearch.github.io/juz/8/</loc></url>
 <url><loc>https://islamsearch.github.io/juz/9/</loc></url>
+<url><loc>https://islamsearch.github.io/privacy/</loc></url>
 <url><loc>https://islamsearch.github.io/reciters/</loc></url>
 <url><loc>https://islamsearch.github.io/reciters/abdul-bari-al-thubaity/</loc></url>
 <url><loc>https://islamsearch.github.io/reciters/abdul-bari-mohamed/</loc></url>
@@ -2690,4 +2694,5 @@
 <url><loc>https://islamsearch.github.io/surahs/ya-sin/</loc></url>
 <url><loc>https://islamsearch.github.io/surahs/yunus/</loc></url>
 <url><loc>https://islamsearch.github.io/surahs/yusuf/</loc></url>
+<url><loc>https://islamsearch.github.io/terms/</loc></url>
 </urlset>
