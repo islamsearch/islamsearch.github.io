@@ -619,3 +619,6 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 }
 /* منع قطع أي نص */
 .qv-glogo h1,.qv-statslist span,.qv-statslist small,.status-t,.rcard .rtitle,.qv-dnav a,.qv-footer a,.qv-brand span{overflow-wrap:anywhere}
+/* الاسم اللاتيني في الهيرو والهيدر */
+.qv-glogo h1{font-family:'Cairo',var(--qv-font-head),serif;letter-spacing:.5px;font-weight:700}
+.qv-brand span,.qv-drawer-head strong,.qv-foot-brand strong{font-family:'Cairo',var(--qv-font-head),serif;letter-spacing:.3px}
