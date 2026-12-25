@@ -201,23 +201,28 @@
   function applyVol(au) { try { au.volume = vol; au.muted = muted; } catch (e) {} }
 
   /* التشغيل التلقائي للتلاوة اللي بعدها لنفس القارئ */
-  function advanceFrom(u, reciter) {
+  function advanceFrom(u, reciter, wrap) {
     var cards = [].slice.call(document.querySelectorAll('#lib .rcard'));
     var i = -1;
     for (var k = 0; k < cards.length; k++) { if (cards[k].dataset.u === u) { i = k; break; } }
     if (i < 0) return false;
-    for (var j = i + 1; j < cards.length; j++) {
-      if (cards[j].dataset.n !== reciter) continue;
-      var btn = cards[j].querySelector('.ap-play');
-      if (!btn) continue;
+    var order = [];
+    for (var j = i + 1; j < cards.length; j++) order.push(cards[j]);
+    if (wrap) { for (var w = 0; w <= i && w < cards.length; w++) order.push(cards[w]); }
+    for (var o = 0; o < order.length; o++) {
+      var cj = order[o];
+      if (cj.dataset.n !== reciter) continue;
+      var btn2 = cj.querySelector('.ap-play');
+      if (!btn2) continue;
       try {
-        cards[j].scrollIntoView({ block: 'center', behavior: 'smooth' });
-        btn.click();
+        cj.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        btn2.click();
         return true;
       } catch (e) { return false; }
     }
     return false;
   }
+
 
   function card(x) {
     var c = el('article', 'rcard');
@@ -426,7 +431,13 @@
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
     au.addEventListener('ended', function () {
       setPlaying(false); fill.style.width = '0'; setT(cur, 0);
-      advanceFrom(x.u, x.n);
+      var mode = 'off';
+      try { mode = localStorage.getItem('qv-repeat') || 'off'; } catch (e) {}
+      if (mode === 'one') {
+        try { au.currentTime = 0; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); setPlaying(true); } catch (e) {}
+        return;
+      }
+      advanceFrom(x.u, x.n, mode === 'all');
     });
     paintVol();
     return c;
