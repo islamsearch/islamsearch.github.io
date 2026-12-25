@@ -1195,3 +1195,5 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-mini.expanded .qv-full { grid-template-columns: 520px minmax(0, 700px); grid-template-rows: auto 380px 160px auto; }
   .qv-full > .qv-hero { width: 520px; }
 }
+.qv-info-sub { font-size: 12.5px; color: var(--muted); margin-top: 6px; text-align: center; }
+@media (min-width: 900px) { .qv-info-sub { font-size: 14px; margin-top: 8px; } }
