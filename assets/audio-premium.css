@@ -1142,3 +1142,22 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-mini.expanded .qv-full { grid-template-columns: 480px minmax(0, 640px); column-gap: 72px; }
   .qv-full > .qv-bar { max-width: 1192px; }
 }
+
+/* سطح المكتب: بطاقات بارتفاع محتواها + شريط تشغيل أفقي */
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full { align-items: start; }
+  .qv-full > .qv-info, .qv-full > .qv-nextrow { align-self: start; }
+  .qv-full > .qv-hero { align-self: center; }
+  .qv-full > .qv-bar {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+    column-gap: 24px; row-gap: 0; padding: 14px 22px;
+  }
+  .qv-full > .qv-bar .qv-bar-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .qv-full > .qv-bar .qv-bar-title { max-width: 200px; }
+  .qv-full > .qv-bar .qv-bar-times { margin-top: 0; }
+  .qv-full > .qv-bar .qv-bar-ctrls { margin-top: 0; gap: 12px; justify-content: flex-end; }
+  .qv-full > .qv-bar .qv-cbtn { width: 46px; height: 46px; }
+  .qv-full > .qv-bar .qv-cbtn.qv-big { width: 58px; height: 58px; }
+  .qv-full > .qv-info { padding: 16px 22px 18px; }
+  .qv-full > .qv-nextrow { padding: 12px 18px; }
+}
