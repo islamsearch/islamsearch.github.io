@@ -528,6 +528,7 @@
         rec[nm].forEach(function (r) { flat.push({ n: nm, s: r[0], rw: r[1] || '', k: r[2] || '', j: r[3] || [], u: r[4], b: r[5] }); });
       });
       return fetch('/data/filter.json').then(function (r) { return r.json(); }).then(function (d) {
+        window.QV_FILTER = d;
         surahNames = (d.quran && d.quran.surahs ? d.quran.surahs : []).map(function (x) { return x.n; });
         d.flat = flat;
         return d;

@@ -117,6 +117,7 @@
           '<div class="qv-info-latin"></div>' +
           '<div class="qv-info-sub"></div>' +
           '<div class="qv-info-chips"></div>' +
+          '<div class="qv-info-rows"></div>' +
         '</div>' +
         '<div class="qv-bar">' +
           '<div class="qv-bar-top"><div class="qv-bar-title"></div><span class="qv-bar-state off">متوقف</span></div>' +
@@ -401,6 +402,42 @@
     }
     if (metaCache) apply(metaCache);
     else { latin.textContent = mini.querySelector('.qv-bar-title').textContent || ''; loadMeta(apply); }
+    paintInfoRows();
+  }
+
+  /* بطاقة السورة: صفوف بيانات حقيقية فقط — أي حقل ناقص مايظهرش */
+  function reciterEntry(name) {
+    var f = window.QV_FILTER;
+    var list = f && f.quran && f.quran.reciters ? f.quran.reciters : null;
+    if (!list || !name) return null;
+    for (var i = 0; i < list.length; i++) { if (list[i].n === name) return list[i]; }
+    return null;
+  }
+  function paintInfoRows() {
+    var box = mini.querySelector('.qv-info-rows');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!rec) return;
+    var card = rec.u ? cardFor(rec.u) : null;
+    var reciter = (card && card.dataset.n) || rec.n || '';
+    var rw = (card && card.dataset.rw) || '';
+    var entry = reciterEntry(reciter);
+    var meta = metaCache && rec.s ? metaCache[String(rec.s)] : null;
+    var rows = [];
+    if (reciter) rows.push(['الشيخ', reciter]);
+    if (rw) rows.push(['الرواية', rw]);
+    if (entry && entry.t) rows.push(['تلاوات الشيخ في الموقع', entry.t + ' تلاوة']);
+    if (entry && entry.s && rec.s && entry.s[String(rec.s)]) {
+      rows.push(['تلاوات هذه السورة', entry.s[String(rec.s)] + ' تلاوة']);
+    }
+    if (meta && meta[1]) rows.push(['آيات السورة', meta[1] + ' آية']);
+    if (meta && meta[2]) rows.push(['النوع', meta[2]]);
+    rows.forEach(function (r) {
+      var cell = el('div', 'qv-irow');
+      cell.appendChild(el('span', 'qv-ik', r[0]));
+      cell.appendChild(el('b', 'qv-iv', String(r[1])));
+      box.appendChild(cell);
+    });
   }
 
   function togglePlay() {
