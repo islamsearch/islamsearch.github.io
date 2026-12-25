@@ -372,6 +372,7 @@
       var box = mini.querySelector('.qv-full');
       if (box) box.scrollTop = 0;
       paintMeta();
+      paintInfoRows();
     }
     paint();
   }
@@ -430,8 +431,6 @@
     if (entry && entry.s && rec.s && entry.s[String(rec.s)]) {
       rows.push(['تلاوات هذه السورة', entry.s[String(rec.s)] + ' تلاوة']);
     }
-    if (meta && meta[1]) rows.push(['آيات السورة', meta[1] + ' آية']);
-    if (meta && meta[2]) rows.push(['النوع', meta[2]]);
     rows.forEach(function (r) {
       var cell = el('div', 'qv-irow');
       cell.appendChild(el('span', 'qv-ik', r[0]));
@@ -584,5 +583,6 @@
     if (!mini || !mini.classList.contains('on')) return;
     paint();
     if (mini.querySelector('.qv-sheet.open')) paintSheet();
+    if (mini.classList.contains('expanded')) paintInfoRows();
   }, 500);
 })();
