@@ -996,3 +996,28 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-cbtn { width: 38px; height: 38px; }
   .qv-cbtn.qv-big { width: 50px; height: 50px; }
 }
+
+/* ===== إصلاحات مراجعة النسخة 4 ===== */
+/* الشريط المصغّر: خلفية الزر شفافة، شريط التقدّم ظاهر، ترتيب الأزرار */
+.qv-mini .qv-mini-t, .qv-mini .qv-mini-t:hover { background: transparent !important; border: 0 !important;
+  box-shadow: none !important; }
+.qv-mini .qv-mini-seek { display: block !important; }
+.qv-mini .qv-mini-ctrls > button { order: 0 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-prev { order: 1 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-p { order: 2 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-next { order: 3 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-rep { order: 4 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-rate { order: 5 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-exp { order: 6 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-x { order: 7 !important; }
+
+/* المشغّل الكامل: منع خلفية مربعة ورا القرص + وضوح النصوص */
+.qv-hero { background: none !important; }
+.qv-ring { background: none !important; }
+.qv-bar { color: #14231c; }
+.qv-bar-title { color: inherit; }
+.qv-bar-state { color: #fff; }
+[data-mode="dark"] .qv-bar { color: #f3f0e6; }
+[data-mode="dark"] .qv-bar-state.off { color: #9fe6c5; }
+.qv-info { color: #14231c; }
+[data-mode="dark"] .qv-info { color: #f3f0e6; }
