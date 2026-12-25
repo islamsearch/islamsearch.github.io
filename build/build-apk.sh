@@ -43,3 +43,14 @@ echo "== kept =="
 find . -name '*.apk' -exec ls -l {} \;
 echo "== final =="
 ls -l out/tartil.apk
+
+# نحدّث النسخة المستضافة على الموقع نفسه (Pages بيخدمها من جذر المستودع)
+mkdir -p build
+cp out/tartil.apk build/tartil.apk
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  git config user.email "github-actions@users.noreply.github.com"
+  git config user.name "github-actions"
+  git add build/tartil.apk
+  git commit -m "site: update hosted apk ($(date -u +%Y-%m-%dT%H:%M:%SZ))" || echo "no apk change to commit"
+  git push origin "HEAD:${GITHUB_REF_NAME:-main}" || echo "push skipped"
+fi

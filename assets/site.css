@@ -808,3 +808,11 @@ body.qv-drawer-lock{overflow:auto}
 .app-steps li { margin-bottom: 6px; }
 .app-note { color: var(--muted); font-size: 13px; }
 .app-card-ios { opacity: .92; }
+
+/* زرار تحميل التطبيق في الرئيسية */
+.qv-dlapp { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 4px; }
+.qv-dlapp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px;
+  background: #126747; color: #fff; font-weight: 800; text-decoration: none; font-size: 15px; }
+.qv-dlapp-btn:hover { background: #27865e; color: #fff; }
+.qv-dlapp-link { color: var(--muted); font-size: 13px; text-decoration: underline; }
+@media (max-width: 640px) { .qv-dlapp { margin: 10px 0 2px; } .qv-dlapp-btn { padding: 11px 18px; font-size: 14px; } }
