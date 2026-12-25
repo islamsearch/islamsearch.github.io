@@ -7,7 +7,7 @@
   var PAGE = 20;
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬').replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  function t2s(s) { var m = Math.floor((s || 0) / 60), q = Math.floor((s || 0) % 60); return fmt(m) + ':' + (q < 10 ? '٠' : '') + fmt(q); }
+  function t2s(s) { var m = Math.floor((s || 0) / 60), q = Math.floor((s || 0) % 60); return m + ':' + (q < 10 ? '0' : '') + q; }
 
   var st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 };
   var flat = [], surahNames = [];
@@ -172,7 +172,7 @@
     bar.appendChild(fill);
 
     var times = el('div', 'ap-times');
-    var cur = el('span', 'ap-cur', '٠:٠٠'); cur.dir = 'ltr';
+    var cur = el('span', 'ap-cur', '0:00'); cur.dir = 'ltr';
     var dur = el('span', 'ap-dur', '—'); dur.dir = 'ltr';
     times.appendChild(cur); times.appendChild(dur);
 
@@ -293,7 +293,7 @@
     au.addEventListener('timeupdate', paint);
     au.addEventListener('play', function () { setPlaying(true); });
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
-    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; cur.textContent = '٠:٠٠'; });
+    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; cur.textContent = '0:00'; });
     paintVol();
     return c;
   }
