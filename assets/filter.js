@@ -27,7 +27,11 @@
   /* الحالة بتيجي من الرابط في أي صفحة */
   try {
     var us = new URL(location.href).searchParams;
-    ['topic', 'type', 'reciter', 'riwayah', 'kind', 'book'].forEach(function (k) { var v = us.get(k); if (v) st[k] = v; });
+    ['topic', 'type', 'reciter', 'riwayah', 'kind', 'book'].forEach(function (k) {
+      var v = us.get(k);
+      if (!v) return;
+      st[k] = (v === 'unknown' && (k === 'riwayah' || k === 'kind')) ? '—' : v;
+    });
     if (us.get('surah')) st.surah = parseInt(us.get('surah'), 10) || null;
     if (us.get('juz')) st.juz = parseInt(us.get('juz'), 10) || null;
     if (us.get('page')) st.page = us.get('page');
@@ -235,7 +239,7 @@
         list.forEach(function (x) { rw[x] = (rw[x] || 0) + r.t; });
       });
       tree.appendChild(branch('riwayah', 'الرواية', st.riwayah,
-        data.quran.riwayahs.map(function (x) { return { n: x.n, c: rw[x.n] || 0, v: x.n, on: st.riwayah === x.n }; }),
+        data.quran.riwayahs.map(function (x) { return { n: x.n === '—' ? 'غير مصنف' : x.n, c: rw[x.n] || 0, v: x.n, on: st.riwayah === x.n }; }),
         function (v) { st.riwayah = v; ui.br = null; render(); },
         function () { st.riwayah = null; ui.br = null; render(); }, true));
     }
@@ -270,7 +274,7 @@
       var kk = {};
       pl2.forEach(function (r) { (r.k || []).forEach(function (x) { kk[x] = (kk[x] || 0) + r.t; }); });
       var kOpts = (data.quran.kinds || ['مرتّل', 'مجوّد'])
-        .map(function (x) { return { n: x, c: kk[x] || 0, v: x, on: st.kind === x }; });
+        .map(function (x) { return { n: x === '—' ? 'غير مصنف' : x, c: kk[x] || 0, v: x, on: st.kind === x }; });
       if (kOpts.filter(function (o) { return o.c > 0; }).length > 1) {
         tree.appendChild(branch('kind', 'نوع التلاوة', st.kind, kOpts,
           function (v) { st.kind = v; ui.br = null; render(); },
@@ -360,15 +364,16 @@
   function target() {
     var qp = [];
     if (st.topic) qp.push('topic=' + st.topic);
+    function enc(k, v) { return encodeURIComponent((v === '—' && (k === 'riwayah' || k === 'kind')) ? 'unknown' : v); }
     if (st.topic === 'quran') {
       if (st.type) qp.push('type=' + (st.type === 'video' ? 'video' : 'audio'));
       if (st.type === 'video' && st.riwayah) qp.push('riwayah=' + encodeURIComponent(st.riwayah));
       if (st.type === 'video' && st.kind) qp.push('kind=' + encodeURIComponent(st.kind));
       if (st.reciter) qp.push('reciter=' + encodeURIComponent(st.reciter));
-      if (st.riwayah) qp.push('riwayah=' + encodeURIComponent(st.riwayah));
+      if (st.riwayah) qp.push('riwayah=' + enc('riwayah', st.riwayah));
       if (st.surah) qp.push('surah=' + st.surah);
       if (st.juz) qp.push('juz=' + st.juz);
-      if (st.kind) qp.push('kind=' + encodeURIComponent(st.kind));
+      if (st.kind) qp.push('kind=' + enc('kind', st.kind));
     }
     if (!qp.length) return '/search/';
     return '/search/?' + qp.join('&');
@@ -395,8 +400,8 @@
       if (st.type === 'video') chip('مصوّر', function () { st.type = null; });
       if (st.type === 'audio') chip('صوتي', function () { st.type = null; });
       if (st.reciter) chip(st.reciter, function () { st.reciter = null; });
-      if (st.riwayah) chip(st.riwayah, function () { st.riwayah = null; });
-      if (st.kind) chip(st.kind, function () { st.kind = null; });
+      if (st.riwayah) chip(st.riwayah === '—' ? 'غير مصنف' : st.riwayah, function () { st.riwayah = null; });
+      if (st.kind) chip(st.kind === '—' ? 'غير مصنف' : st.kind, function () { st.kind = null; });
       if (st.surah) chip(data.quran.surahs[st.surah - 1].n, function () { st.surah = null; });
       if (st.juz) chip(data.quran.juzs[st.juz - 1].n, function () { st.juz = null; });
     }

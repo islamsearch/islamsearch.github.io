@@ -42,7 +42,11 @@
   var st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 };
   var flat = [], surahNames = [];
   var sp = new URL(location.href).searchParams;
-  ['reciter', 'riwayah', 'kind'].forEach(function (k) { if (sp.get(k)) st[k] = sp.get(k); });
+  ['reciter', 'riwayah', 'kind'].forEach(function (k) {
+    var v = sp.get(k);
+    if (!v) return;
+    st[k] = (v === 'unknown') ? '—' : v;
+  });
   if (sp.get('juz')) st.juz = +sp.get('juz');
   if (sp.get('surah')) st.surah = +sp.get('surah');
   if (sp.get('np')) st.np = +sp.get('np') || 1;
@@ -51,7 +55,8 @@
     try {
       var u = new URL(location.href);
       ['reciter', 'riwayah', 'kind', 'juz', 'surah', 'np'].forEach(function (k) {
-        if (st[k]) u.searchParams.set(k, st[k]); else u.searchParams.delete(k);
+        if (st[k]) u.searchParams.set(k, (st[k] === '—' && (k === 'riwayah' || k === 'kind')) ? 'unknown' : st[k]);
+        else u.searchParams.delete(k);
       });
       history.replaceState(null, '', u.toString());
     } catch (e) {}
@@ -81,10 +86,12 @@
     var out = Object.keys(m).map(function (k) { return { v: (key === 'juz' || key === 'surah') ? +k : k, c: m[k] }; });
     if (key === 'juz' || key === 'surah') out.sort(function (a, b) { return a.v - b.v; });
     else out.sort(function (a, b) { return b.c - a.c; });
+    out.sort(function (a, b) { return (a.v === '—') - (b.v === '—'); });
     return { items: out, total: pool.length };
   }
   function label(key, v) {
     if (v == null) return 'الكل';
+    if (v === '—') return 'غير مصنف';
     if (key === 'juz') return 'الجزء ' + fmt(v);
     if (key === 'surah') return surahNames[v - 1] || ('سورة ' + v);
     return v;
