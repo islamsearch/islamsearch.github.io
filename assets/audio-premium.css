@@ -1220,3 +1220,12 @@ body.qv-has-mini { padding-bottom: 120px; }
 
 /* الموبايل: بطاقة السورة زي ما اتوافق عليها (من غير صفوف إضافية) */
 @media (max-width: 640px) { .qv-info-rows { display: none !important; } }
+
+/* صف «التالي»: مضغوط وبعرض محتواه بدل صندوق فاضي بعرض الكارت */
+.qv-nextrow { width: fit-content; max-width: 100%; }
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full { grid-template-rows: auto 330px auto auto; }
+  .qv-full > .qv-nextrow { justify-self: start; width: auto; max-width: 100%; padding: 10px 16px; }
+  .qv-nextrow .qv-q-t { flex: 0 1 auto; }
+  .qv-nextrow .qv-q-k { margin-inline-end: 2px; }
+}

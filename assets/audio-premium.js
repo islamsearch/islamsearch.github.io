@@ -275,7 +275,11 @@
     var n = neighbors();
     var nextT = mini.querySelector('.qv-q-t');
     var go = mini.querySelector('.qv-q-go');
-    if (nextT) nextT.textContent = n.next ? cName(n.next) : 'آخر تلاوة للشيخ في القائمة';
+    if (nextT) {
+      nextT.textContent = n.next
+        ? cName(n.next) + (n.next.dataset.n ? ' · ' + n.next.dataset.n : '')
+        : 'آخر تلاوة للشيخ في القائمة';
+    }
     if (go) go.disabled = !n.next;
     [['.qv-mini-prev', n.prev], ['.qv-full-prev', n.prev], ['.qv-mini-next', n.next], ['.qv-full-next', n.next]].forEach(function (p) {
       var b = mini.querySelector(p[0]);
