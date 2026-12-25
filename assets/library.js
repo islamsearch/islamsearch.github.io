@@ -443,9 +443,17 @@
     return c;
   }
 
+  var firstRender = true, renderedCount = -1;
   function render() {
+    if (!firstRender && !window.QV_LIB_READY) {
+      host.innerHTML = '<div class="lib-empty">جارٍ تحميل بقية المكتبة…</div>';
+      whenReady(function () { render(); });
+      return;
+    }
+    firstRender = false;
     host.innerHTML = '';
     var all = hits();
+    renderedCount = all.length;
 
     /* كارت الفلتر */
     var fc = el('div', 'fcard');
@@ -462,7 +470,7 @@
       row.type = 'button';
       row.appendChild(el('span', 'frow-l', f[1]));
       row.appendChild(el('span', 'frow-v' + (picked ? ' on' : ''), picked ? label(f[0], picked) : f[2]));
-      row.appendChild(el('span', 'frow-c', fmt(valuesOf(f[0]).items.length)));
+      row.appendChild(el('span', 'frow-c', window.QV_LIB_READY ? fmt(valuesOf(f[0]).items.length) : '…'));
       if (picked) {
         var x = el('span', 'frow-x', '×');
         x.setAttribute('role', 'button');
@@ -522,16 +530,59 @@
     }
   }
 
+  /* تحميل على مراحل: الجزء الأول فورًا (أول رسم)، والبقية في وقت الخمول. */
+  var pending = [];
+  function whenReady(cb) { if (window.QV_LIB_READY) return cb(); pending.push(cb); }
+  function flushReady() {
+    var q = pending; pending = [];
+    q.forEach(function (f) { try { f(); } catch (e) {} });
+    try {
+      if (renderedCount >= 0 && hits().length !== renderedCount) { render(); return; }
+    } catch (e) {}
+    try {
+      var fields = ['reciter', 'riwayah', 'kind', 'juz', 'surah'];
+      var rows = host.querySelectorAll('.frow');
+      for (var i = 0; i < rows.length && i < fields.length; i++) {
+        var cc = rows[i].querySelector('.frow-c');
+        if (cc) cc.textContent = fmt(valuesOf(fields[i]).items.length);
+      }
+    } catch (e) {}
+    try {
+      var c = document.querySelector('.lib-count');
+      if (c) {
+        var pages = Math.ceil(hits().length / PAGE);
+        if (st.np > pages) st.np = pages || 1;
+        c.textContent = 'صفحة ' + fmt(st.np) + ' من ' + fmt(pages);
+      }
+    } catch (e) {}
+  }
+  function addPart(rec) {
+    Object.keys(rec).forEach(function (nm) {
+      rec[nm].forEach(function (r) { flat.push({ n: nm, s: r[0], rw: r[1] || '', k: r[2] || '', j: r[3] || [], u: r[4], b: r[5] }); });
+    });
+  }
   function loadFlat() {
-    return fetch('/data/records.json').then(function (r) { return r.json(); }).then(function (rec) {
-      Object.keys(rec).forEach(function (nm) {
-        rec[nm].forEach(function (r) { flat.push({ n: nm, s: r[0], rw: r[1] || '', k: r[2] || '', j: r[3] || [], u: r[4], b: r[5] }); });
-      });
-      return fetch('/data/filter.json').then(function (r) { return r.json(); }).then(function (d) {
-        window.QV_FILTER = d;
-        surahNames = (d.quran && d.quran.surahs ? d.quran.surahs : []).map(function (x) { return x.n; });
-        d.flat = flat;
-        return d;
+    return fetch('/data/records-meta.json').then(function (r) { return r.json(); }).then(function (meta) {
+      var parts = Math.max(1, meta.parts || 1);
+      var grab = function (i) { return fetch('/data/records-' + i + '.json').then(function (r) { return r.json(); }); };
+      return grab(1).then(function (rec) {
+        addPart(rec);
+        var i = 2;
+        var idle = window.requestIdleCallback || function (f) { setTimeout(f, 120); };
+        (function next() {
+          if (i > parts) { window.QV_LIB_READY = true; flushReady(); return; }
+          var cur = i++;
+          idle(function () {
+            grab(cur).then(function (r2) { addPart(r2); next(); })
+                     .catch(function () { next(); });
+          });
+        })();
+        return fetch('/data/filter.json').then(function (r) { return r.json(); }).then(function (d) {
+          window.QV_FILTER = d;
+          surahNames = (d.quran && d.quran.surahs ? d.quran.surahs : []).map(function (x) { return x.n; });
+          d.flat = flat;
+          return d;
+        });
       });
     });
   }
@@ -539,9 +590,12 @@
   if (!hasHost) return;
   loadFlat().then(function (d) {
     surahNames = (d.quran.surahs || []).map(function (x) { return x.n; });
-    var names = {};
-    flat.forEach(function (x) { names[x.n] = 1; });
-    if (st.reciter && !names[st.reciter]) { st.reciter = null; st.np = 1; sync(); }
+    /* التحقق من وجود القارئ يتم بعد اكتمال التحميل فقط — البيانات الجزئية مش دليل */
+    whenReady(function () {
+      var names = {};
+      flat.forEach(function (x) { names[x.n] = 1; });
+      if (st.reciter && !names[st.reciter]) { st.reciter = null; st.np = 1; sync(); render(); }
+    });
     render();
   }).catch(function () { host.innerHTML = '<div class="lib-empty">تعذّر تحميل المكتبة، جرّب تحديث الصفحة.</div>'; });
 })();
