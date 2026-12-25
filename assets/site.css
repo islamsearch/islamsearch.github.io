@@ -716,3 +716,8 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 .rcard.vol-open .ap-pop{display:flex}
 .ap-pop .ap-vol{flex:1 1 auto;width:auto;min-width:0}
 .ap-pop .ap-mute2{flex:0 0 44px}
+/* سطح المكتب: العمود النصي يتمدد وعناصر التحكم بعرض ثابت */
+@media(min-width:641px){
+ .rbody{flex:1 1 auto;min-width:0}
+ .rside{flex:0 0 340px;max-width:340px}
+}
