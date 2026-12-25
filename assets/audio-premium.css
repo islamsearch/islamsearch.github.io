@@ -1172,3 +1172,11 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-full > .qv-nextrow { padding: 16px 20px; }
   .qv-full > .qv-bar { padding: 16px 24px; }
 }
+
+/* صفوف مضبوطة على ارتفاع القرص: البطاقات تملأ العمود بدل ما تتجمّع فوق وتحت */
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full { grid-template-rows: auto 280px 120px auto; }
+  .qv-full > .qv-info, .qv-full > .qv-nextrow { align-self: stretch; }
+  .qv-full > .qv-info { display: flex; flex-direction: column; justify-content: center; }
+  .qv-full > .qv-nextrow { align-items: center; }
+}
