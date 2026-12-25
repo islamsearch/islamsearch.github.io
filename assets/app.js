@@ -39,3 +39,17 @@
     });
   }
 })();
+
+/* تبديل الوضع الليلي/النهاري */
+(function () {
+  var btn = document.querySelector('.qv-mode');
+  if (!btn) return;
+  function paint(m) { btn.textContent = m === 'dark' ? '☀' : '☾'; btn.setAttribute('aria-pressed', m === 'light' ? 'true' : 'false'); }
+  paint(document.documentElement.getAttribute('data-mode') || 'dark');
+  btn.addEventListener('click', function () {
+    var m = document.documentElement.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-mode', m);
+    try { localStorage.setItem('qv-mode', m); } catch (e) {}
+    paint(m);
+  });
+})();
