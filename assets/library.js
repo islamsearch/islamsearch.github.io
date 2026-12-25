@@ -200,8 +200,28 @@
   var vol = 1, muted = false, playing = null;
   function applyVol(au) { try { au.volume = vol; au.muted = muted; } catch (e) {} }
 
+  /* التشغيل التلقائي للتلاوة اللي بعدها لنفس القارئ */
+  function advanceFrom(u, reciter) {
+    var cards = [].slice.call(document.querySelectorAll('#lib .rcard'));
+    var i = -1;
+    for (var k = 0; k < cards.length; k++) { if (cards[k].dataset.u === u) { i = k; break; } }
+    if (i < 0) return false;
+    for (var j = i + 1; j < cards.length; j++) {
+      if (cards[j].dataset.n !== reciter) continue;
+      var btn = cards[j].querySelector('.ap-play');
+      if (!btn) continue;
+      try {
+        cards[j].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        btn.click();
+        return true;
+      } catch (e) { return false; }
+    }
+    return false;
+  }
+
   function card(x) {
     var c = el('article', 'rcard');
+    c.dataset.u = x.u; c.dataset.n = x.n; c.dataset.s = x.s;
     var body = el('div', 'rbody');
     var head = el('div', 'rhead');
     head.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));
@@ -404,7 +424,10 @@
     au.addEventListener('timeupdate', paint);
     au.addEventListener('play', function () { setPlaying(true); });
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
-    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; setT(cur, 0); });
+    au.addEventListener('ended', function () {
+      setPlaying(false); fill.style.width = '0'; setT(cur, 0);
+      advanceFrom(x.u, x.n);
+    });
     paintVol();
     return c;
   }

@@ -816,3 +816,11 @@ body.qv-drawer-lock{overflow:auto}
 .qv-dlapp-btn:hover { background: #27865e; color: #fff; }
 .qv-dlapp-link { color: var(--muted); font-size: 13px; text-decoration: underline; }
 @media (max-width: 640px) { .qv-dlapp { margin: 10px 0 2px; } .qv-dlapp-btn { padding: 11px 18px; font-size: 14px; } }
+
+/* أيقونة تحميل التطبيق في الهيدر */
+.qv-dl-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border-radius: 10px; border: 1px solid rgba(201,162,74,.28); background: var(--surface); color: var(--text); }
+.qv-dl-btn:hover { border-color: #27865e; color: #126747; }
+@media (max-width: 640px) { .qv-dl-btn { width: 40px; height: 40px; } }
+.qv-dnav-dl { display: block; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #126747;
+  color: #fff !important; font-weight: 800; text-align: center; text-decoration: none; }
