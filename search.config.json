@@ -1,0 +1,16 @@
+{
+  "types": {
+    "reciters": {"show": true, "label": "قرّاء"},
+    "surahs": {"show": true, "label": "سور"},
+    "juzs": {"show": true, "label": "أجزاء"},
+    "riwayahs": {"show": true, "label": "روايات"},
+    "videos": {"show": true, "label": "فيديو"},
+    "hadith": {"show": true, "label": "أحاديث"}
+  },
+  "searchable_fields": ["name", "aliases", "riwayahs", "surahs", "text"],
+  "filter_fields": ["type", "reciter", "riwayah", "surah", "juz", "book", "page"],
+  "sort_default": "relevance",
+  "sorts": ["relevance", "newest", "oldest"],
+  "debounce_ms": 200,
+  "max_results_per_group": 8
+}
