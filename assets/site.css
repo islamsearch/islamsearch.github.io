@@ -841,3 +841,10 @@ body.qv-drawer-lock{overflow:auto}
   .qv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .qv-fact{padding:.55rem .6rem}
 }
+/* تصفح المكتبة في الفوتر والقائمة الجانبية */
+@media(min-width:900px){.qv-footer-grid{grid-template-columns:1.5fr 1fr 1fr 1fr}}
+.qv-foot-c{color:var(--gold-soft);font-size:.85em}
+.qv-dnav-browse{margin-bottom:.4rem}
+.qv-dnav-h{display:block;padding:.2rem .75rem .35rem;font-size:.78rem;font-weight:700;color:var(--gold-soft);opacity:.85}
+.qv-dnav-browse a{display:flex;justify-content:space-between;align-items:center}
+.qv-dnav-c{font-size:.78rem;color:var(--gold-soft);opacity:.85}
