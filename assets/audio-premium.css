@@ -1022,3 +1022,17 @@ body.qv-has-mini { padding-bottom: 120px; }
 .qv-info { color: #14231c; }
 [data-mode="dark"] .qv-info { color: #f3f0e6; }
 .qv-mini .qv-mini-seek { inline-size: 100% !important; width: 100% !important; grid-column: 1 / -1; }
+
+/* الموبايل: ترتيب الشريط المصغّر في ثلاث صفوف (عنوان، شريط تقدّم، أزرار) */
+@media (max-width: 640px) {
+  .qv-mini .qv-mini-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "head" "seek" "ctrls" !important;
+    gap: 8px !important;
+  }
+  .qv-mini .qv-mini-t { grid-area: head; width: 100%; justify-content: space-between; }
+  .qv-mini .qv-mini-title { font-size: 13.5px; }
+  .qv-mini .qv-mini-time { font-size: 11.5px; }
+  .qv-mini .qv-mini-ctrls { grid-area: ctrls; justify-content: center; gap: 7px; }
+}
