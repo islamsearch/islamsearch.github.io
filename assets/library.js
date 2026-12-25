@@ -135,34 +135,150 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
+  var vol = 1, muted = false, playing = null;
+  function applyVol(au) { try { au.volume = vol; au.muted = muted; } catch (e) {} }
+
   function card(x) {
     var c = el('article', 'rcard');
     var body = el('div', 'rbody');
     body.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));
     body.appendChild(el('p', 'rsub', x.n + ' · ' + (x.rw || '—') + ' · ' + (x.k || '—') + ' · الجزء ' + fmt((x.j || [0])[0])));
     c.appendChild(body);
+
     var side = el('div', 'rside');
     var pl = el('div', 'qv-audio');
-    var pb = el('button', 'qv-ap-play'); pb.type = 'button'; pb.setAttribute('aria-label', 'تشغيل'); pb.textContent = '▶';
-    var bar = el('div', 'qv-ap-bar'); var fill = el('span', 'qv-ap-fill'); bar.appendChild(fill);
-    var tm = el('span', 'qv-ap-time', '—');
-    var dl = document.createElement('a'); dl.className = 'qv-ap-dl'; dl.href = x.u; dl.textContent = 'تنزيل'; dl.setAttribute('download', '');
-    var au = document.createElement('audio'); au.preload = 'metadata'; au.src = x.u;
-    pl.appendChild(pb); pl.appendChild(bar); pl.appendChild(tm); pl.appendChild(dl); pl.appendChild(au);
+    var top = el('div', 'ap-top');
+    var cur = el('span', 'ap-cur', '٠:٠٠');
+    var bar = el('div', 'ap-bar');
+    bar.setAttribute('role', 'slider');
+    bar.setAttribute('tabindex', '0');
+    bar.setAttribute('aria-label', 'موضع التشغيل');
+    bar.setAttribute('aria-valuemin', '0');
+    var fill = el('span', 'ap-fill');
+    var knob = el('span', 'ap-knob');
+    bar.appendChild(fill); bar.appendChild(knob);
+    var dur = el('span', 'ap-dur', '—');
+    top.appendChild(cur); top.appendChild(bar); top.appendChild(dur);
+
+    var btns = el('div', 'ap-btns');
+    var pb = el('button', 'ap-btn ap-play', '▶'); pb.type = 'button'; pb.setAttribute('aria-label', 'تشغيل');
+    var b10 = el('button', 'ap-btn', '−١٠'); b10.type = 'button'; b10.setAttribute('aria-label', 'رجوع عشر ثوانٍ');
+    var f10 = el('button', 'ap-btn', '+١٠'); f10.type = 'button'; f10.setAttribute('aria-label', 'تقديم عشر ثوانٍ');
+    var mb = el('button', 'ap-btn ap-mute', '🔊'); mb.type = 'button'; mb.setAttribute('aria-label', 'كتم الصوت');
+    var vs = document.createElement('input');
+    vs.type = 'range'; vs.min = '0'; vs.max = '1'; vs.step = '0.05'; vs.value = String(vol);
+    vs.className = 'ap-vol'; vs.setAttribute('aria-label', 'مستوى الصوت');
+    var dl = document.createElement('a'); dl.className = 'ap-dl'; dl.href = x.u; dl.textContent = 'تنزيل';
+    dl.setAttribute('download', ''); dl.setAttribute('rel', 'noopener');
+    btns.appendChild(pb); btns.appendChild(b10); btns.appendChild(f10);
+    btns.appendChild(mb); btns.appendChild(vs); btns.appendChild(dl);
+
+    pl.appendChild(top); pl.appendChild(btns);
     side.appendChild(pl);
     c.appendChild(side);
-    pb.addEventListener('click', function () { if (au.paused) { au.play(); pb.textContent = '❚❚'; } else { au.pause(); pb.textContent = '▶'; } });
-    au.addEventListener('loadedmetadata', function () { tm.textContent = t2s(au.duration); });
-    au.addEventListener('timeupdate', function () {
-      if (au.duration) fill.style.width = (au.currentTime / au.duration * 100) + '%';
-      tm.textContent = t2s(au.currentTime) + ' / ' + (au.duration ? t2s(au.duration) : '—');
+
+    var au = document.createElement('audio');
+    au.preload = 'metadata';
+    au.src = x.u;
+    applyVol(au);
+    pl.appendChild(au);
+
+    function paint() {
+      var d = au.duration;
+      if (d && isFinite(d)) {
+        var p = Math.max(0, Math.min(1, au.currentTime / d));
+        fill.style.width = (p * 100) + '%';
+        knob.style.insetInlineStart = (p * 100) + '%';
+        bar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+        dur.textContent = t2s(d);
+      }
+      cur.textContent = t2s(au.currentTime || 0);
+    }
+    function setPlaying(on) {
+      pb.textContent = on ? '❚❚' : '▶';
+      pb.setAttribute('aria-label', on ? 'إيقاف مؤقت' : 'تشغيل');
+      c.classList.toggle('playing', on);
+    }
+    function toggle() {
+      if (au.paused) {
+        if (playing && playing !== au) { try { playing.pause(); } catch (e) {} }
+        playing = au;
+        var pr = au.play();
+        if (pr && pr.catch) pr.catch(function () { setPlaying(false); });
+        setPlaying(true);
+      } else {
+        au.pause();
+        setPlaying(false);
+      }
+    }
+    function jump(sec) {
+      if (!au.duration || !isFinite(au.duration)) return;
+      au.currentTime = Math.max(0, Math.min(au.duration, au.currentTime + sec));
+      paint();
+    }
+    function paintVol() {
+      mb.textContent = (muted || vol === 0) ? '🔇' : (vol < 0.5 ? '🔉' : '🔊');
+      mb.setAttribute('aria-label', (muted || vol === 0) ? 'تشغيل الصوت' : 'كتم الصوت');
+      vs.value = String(muted ? 0 : vol);
+      vs.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%');
+    }
+
+    pb.addEventListener('click', toggle);
+    b10.addEventListener('click', function () { jump(-10); });
+    f10.addEventListener('click', function () { jump(10); });
+    mb.addEventListener('click', function () {
+      if (muted || vol === 0) { muted = false; if (vol === 0) vol = 0.6; } else { muted = true; }
+      [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
+      [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
+        b.textContent = muted ? '🔇' : '🔊';
+        b.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
+      });
+      [].forEach.call(document.querySelectorAll('.ap-vol'), function (v) { v.value = String(muted ? 0 : vol); v.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%'); });
     });
-    au.addEventListener('ended', function () { pb.textContent = '▶'; fill.style.width = '0'; });
-    bar.addEventListener('click', function (e) {
-      if (!au.duration) return;
+    vs.addEventListener('input', function () {
+      vol = parseFloat(vs.value) || 0;
+      muted = vol === 0;
+      vs.style.setProperty('--v', (vol * 100) + '%');
+      [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
+      [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
+        b.textContent = (muted || vol === 0) ? '🔇' : (vol < 0.5 ? '🔉' : '🔊');
+      });
+    });
+
+    /* سحب الشريط بالإصبع أو الماوس */
+    var dragging = false;
+    function seekTo(clientX) {
+      if (!au.duration || !isFinite(au.duration)) return;
       var r = bar.getBoundingClientRect();
-      au.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * au.duration;
+      var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+      var ratio = Math.max(0, Math.min(1, (rtl ? (r.right - clientX) : (clientX - r.left)) / r.width));
+      fill.style.width = (ratio * 100) + '%';
+      knob.style.insetInlineStart = (ratio * 100) + '%';
+      cur.textContent = t2s(ratio * au.duration);
+      au.currentTime = ratio * au.duration;
+    }
+    bar.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+      seekTo(e.clientX);
+      e.preventDefault();
     });
+    bar.addEventListener('pointermove', function (e) { if (dragging) { seekTo(e.clientX); e.preventDefault(); } });
+    function endDrag(e) { dragging = false; try { bar.releasePointerCapture(e.pointerId); } catch (err) {} }
+    bar.addEventListener('pointerup', endDrag);
+    bar.addEventListener('pointercancel', endDrag);
+    bar.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { jump(5); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { jump(-5); e.preventDefault(); }
+    });
+
+    au.addEventListener('loadedmetadata', function () { paint(); paintVol(); });
+    au.addEventListener('timeupdate', paint);
+    au.addEventListener('progress', paint);
+    au.addEventListener('play', function () { setPlaying(true); });
+    au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
+    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; knob.style.insetInlineStart = '0%'; cur.textContent = '٠:٠٠'; });
+    paintVol();
     return c;
   }
 

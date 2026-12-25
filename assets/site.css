@@ -622,3 +622,58 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 /* الاسم اللاتيني في الهيرو والهيدر */
 .qv-glogo h1{font-family:'Cairo',var(--qv-font-head),serif;letter-spacing:.5px;font-weight:700}
 .qv-brand span,.qv-drawer-head strong,.qv-foot-brand strong{font-family:'Cairo',var(--qv-font-head),serif;letter-spacing:.3px}
+
+/* ===== نظام الخطوط: ٣ أحجام فقط (١٤ · ١٨ · ٢٨) ===== */
+:root{--fs-s:14px;--fs-m:18px;--fs-l:28px}
+.qv-glogo h1{font-size:var(--fs-l);line-height:1.25}
+.qv-statslist b{font-size:var(--fs-l);line-height:1.1}
+.qv-statslist span{font-size:var(--fs-s)}
+.qv-statslist small{font-size:var(--fs-s);opacity:.8}
+.rcard .rtitle{font-size:var(--fs-l);line-height:1.25}
+.rcard .rsub{font-size:var(--fs-s)}
+.status-t{font-size:var(--fs-m)}
+.status-clear{font-size:var(--fs-s)}
+.frow-l,.frow-v{font-size:var(--fs-m)}
+.qv-detail-head h1{font-size:var(--fs-l)}
+.qv-detail-head .qv-lead{font-size:var(--fs-s)}
+.qv-section-head h2{font-size:var(--fs-m)}
+.qv-glogo p{font-size:var(--fs-s)}
+.qv-legal p,.qv-legal li{font-size:var(--fs-m)}
+.qv-legal h2{font-size:var(--fs-m);font-weight:700}
+.qv-dnav a,.qv-footer a,.qv-footer p,.qv-footer li{font-size:var(--fs-s)}
+.sheet-opt,.sheet-in input{font-size:var(--fs-m)}
+.lib-count,.lib-empty{font-size:var(--fs-s)}
+
+/* حدود أرفع: الفراغ يفصل بدل الخطوط */
+.fcard{border-color:rgba(201,162,74,.08)}
+.frow{border-bottom-color:rgba(201,162,74,.06)}
+.rcard{border:0;box-shadow:none;background:var(--surface)}
+.qv-statsband{border-color:transparent}
+.qv-footer{border-top-color:rgba(201,162,74,.08)}
+.qv-card,.qv-tile,.qv-reciter,.qv-rtile,.qv-fact,.qv-combo{border-color:rgba(201,162,74,.08)}
+
+/* ===== مشغّل التلاوة ===== */
+.qv-audio{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
+.ap-top{display:flex;align-items:center;gap:10px;min-width:0}
+.ap-cur,.ap-dur{font-size:var(--fs-s);color:var(--muted);font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+.ap-bar{position:relative;flex:1 1 auto;height:44px;min-width:60px;display:flex;align-items:center;touch-action:none;cursor:pointer;outline-offset:4px}
+.ap-bar:before{content:'';position:absolute;inset-inline:0;top:50%;height:4px;transform:translateY(-50%);background:rgba(201,162,74,.22);border-radius:999px}
+.ap-fill{position:absolute;inset-inline-start:0;top:50%;height:4px;transform:translateY(-50%);background:var(--gold);border-radius:999px;width:0}
+.ap-knob{position:absolute;top:50%;inset-inline-start:0;width:14px;height:14px;border-radius:50%;background:var(--gold);
+ transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(201,162,74,.18)}
+.ap-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ap-btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(201,162,74,.22);
+ background:transparent;color:var(--text);font:inherit;font-size:var(--fs-s);cursor:pointer;line-height:1}
+.ap-btn:hover{border-color:var(--gold)}
+.ap-play{background:var(--gold);color:var(--on-gold);border-color:transparent;font-size:16px}
+.ap-play:hover{filter:brightness(1.05)}
+.ap-vol{-webkit-appearance:none;appearance:none;height:44px;width:92px;background:transparent;cursor:pointer;padding:0}
+.ap-vol::-webkit-slider-runnable-track{height:4px;border-radius:999px;
+ background:linear-gradient(to left,var(--gold) var(--v,100%),rgba(201,162,74,.22) var(--v,100%))}
+.ap-vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);margin-top:-6px}
+.ap-vol::-moz-range-track{height:4px;background:rgba(201,162,74,.22);border-radius:999px}
+.ap-vol::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--gold)}
+.ap-dl{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;
+ border:1px solid rgba(201,162,74,.22);color:var(--gold);text-decoration:none;font-size:var(--fs-s)}
+.rcard.playing{box-shadow:0 0 0 1px rgba(201,162,74,.35)}
+@media(min-width:641px){.ap-btns{flex-wrap:nowrap}}
