@@ -1021,3 +1021,4 @@ body.qv-has-mini { padding-bottom: 120px; }
 [data-mode="dark"] .qv-bar-state.off { color: #9fe6c5; }
 .qv-info { color: #14231c; }
 [data-mode="dark"] .qv-info { color: #f3f0e6; }
+.qv-mini .qv-mini-seek { inline-size: 100% !important; width: 100% !important; grid-column: 1 / -1; }
