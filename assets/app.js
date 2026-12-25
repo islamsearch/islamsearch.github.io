@@ -141,7 +141,7 @@
 /* ===== صوت واحد فقط في أي وقت + زر الرجوع للرئيسية ===== */
 (function () {
   'use strict';
-  /* 1) أي تشغيل لصوت/فيديو يوقف كل الباقي */
+  /* ١) أي تشغيل لصوت/فيديو يوقف كل الباقي */
   function solo(e) {
     var t = e.target;
     if (!t || (t.tagName !== 'AUDIO' && t.tagName !== 'VIDEO')) return;
@@ -154,15 +154,5 @@
   document.addEventListener('play', solo, true);
   try { window.QV_SOLO_AUDIO = solo; } catch (e) {}
 
-  /* 2) زر الرجوع في المتصفح/التطبيق يوصل للرئيسية */
-  try {
-    var home = '/';
-    if (location.pathname !== home) {
-      history.replaceState({ qv: 'page' }, '', location.href);
-      history.pushState({ qv: 'home' }, '', location.href);
-      window.addEventListener('popstate', function () {
-        location.replace(home);
-      });
-    }
-  } catch (e) {}
+  /* ٢) الرجوع خطوة بخطوة: من غير أي اعتراض للتاريخ ولا تحويل للرئيسية */
 })();

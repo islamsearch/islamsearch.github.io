@@ -15,8 +15,17 @@
 .qv-player audio{width:100%;direction:ltr;display:block}
 .qv-player-foot{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;color:var(--qv-muted);margin-top:.6rem;flex-wrap:wrap}
 .qv-section-head .qv-count{color:var(--qv-muted);font-size:.85rem}
-.qv-ways{list-style:none;margin:-.15rem 0 .45rem;padding:0 .7rem;font-size:.78rem;color:var(--qv-muted)}
-.qv-ways a{color:var(--qv-emerald)}
+.qv-ways{list-style:none;margin:-.15rem 0 .6rem;padding:0 .7rem;font-size:.78rem;color:var(--qv-muted)}
+.qv-ways-t{display:block;font-size:.72rem;letter-spacing:.02em;color:var(--qv-muted);margin:0 0 .45rem}
+.qv-relchips{display:flex;flex-wrap:wrap;gap:.45rem}
+.qv-relchip{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;box-sizing:border-box;
+ padding:.5rem .8rem;border:1px solid rgba(201,162,74,.38);border-radius:999px;
+ background:rgba(201,162,74,.07);color:var(--gold-soft,#c9a24a);text-decoration:none;
+ font-size:.82rem;line-height:1.35;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.qv-relchip:hover,.qv-relchip:focus-visible{background:rgba(201,162,74,.16);border-color:rgba(201,162,74,.6);outline:0}
+.qv-relchip:active{background:rgba(201,162,74,.24);transform:scale(.98)}
+.qv-relchip-a{font-style:normal;color:var(--gold,#c9a24a);font-size:1rem;line-height:1;opacity:.9}
+.qv-ways-line{display:block}
 .qv-statslist li>a{display:block;color:inherit}
 .qv-video{position:relative;max-width:720px;margin:0 auto 1rem;background:var(--shadow-ink);border-radius:var(--qv-radius);overflow:hidden}
 .qv-video iframe,.qv-video img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
@@ -555,7 +564,7 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 }
 
 /* الفوتر وصفحات الموقع الثابتة */
-.qv-footer{border-top:1px solid rgba(201,162,74,.14);margin-top:3rem;padding:2rem 0 2.5rem;background:var(--bg)}
+.qv-footer{border-top:1px solid rgba(201,162,74,.14);margin-top:1.25rem;padding:1.75rem 0 2rem;background:var(--bg)}
 .qv-footer-grid{display:grid;gap:1.6rem;grid-template-columns:1fr}
 .qv-footer h3{font-size:.85rem;color:var(--gold);margin:0 0 .5rem;font-weight:600}
 .qv-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
@@ -828,7 +837,7 @@ body.qv-drawer-lock{overflow:auto}
 .qv-dnav-dl { display: block; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #126747;
   color: #fff !important; font-weight: 800; text-align: center; text-decoration: none; }
 
-/* ---- تنظيف الصفحات الداخلية: حدود وأحجام ومسافات متساوية (ديسمبر 2026) ---- */
+/* ---- تنظيف الصفحات الداخلية: حدود وأحجام ومسافات متساوية (ديسمبر ٢٠٢٦) ---- */
 .qv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:1rem}
 .qv-fact{min-width:0;padding:.6rem .7rem;border-radius:10px}
 .qv-fact strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5;font-size:.95rem}
