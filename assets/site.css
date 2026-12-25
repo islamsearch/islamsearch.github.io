@@ -823,3 +823,21 @@ body.qv-drawer-lock{overflow:auto}
 @media (max-width: 640px) { .qv-dl-btn { width: 40px; height: 40px; } }
 .qv-dnav-dl { display: block; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #126747;
   color: #fff !important; font-weight: 800; text-align: center; text-decoration: none; }
+
+/* ---- تنظيف الصفحات الداخلية: حدود وأحجام ومسافات متساوية (ديسمبر 2026) ---- */
+.qv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:1rem}
+.qv-fact{min-width:0;padding:.6rem .7rem;border-radius:10px}
+.qv-fact strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5;font-size:.95rem}
+.qv-card,.qv-tile,.qv-reciter,.qv-cat,.qv-rec,.qv-rtile,.qv-combo{border-radius:10px}
+.qv-row{border-radius:8px}
+.qv-detail-head{border-radius:12px}
+.qv-section{margin-bottom:48px}
+.qv-crumbs{font-size:13px}
+.qv-btn{font-size:14px}
+.qv-section-head{margin-bottom:.9rem}
+.qv-row .qv-num{font-size:13px}
+@media(max-width:640px){
+  .qv-section{margin-bottom:32px}
+  .qv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qv-fact{padding:.55rem .6rem}
+}
