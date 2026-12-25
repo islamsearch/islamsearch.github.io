@@ -1,3 +1,14 @@
+
+function qvSrc(x){
+  var u=(x&&x.u)||'';
+  try{var h=new URL(u,location.href);var host=h.hostname;var seg=h.pathname.split('/').filter(Boolean);
+    if(host.indexOf('way2quran')>=0) return {l:'Way2Quran',u:'https://way2quran.com/ar/reciters/'+(seg[0]||'')};
+    if(host.indexOf('mp3quran')>=0) return {l:'mp3quran.net',u:'https://mp3quran.net/'};
+    if(host.indexOf('islamic.network')>=0) return {l:'alquran.cloud',u:'https://alquran.cloud/reciters'};
+    if(host.indexOf('archive.org')>=0) return {l:'archive.org',u:'https://archive.org/'};
+  }catch(e){}
+  return null;
+}
 /* مكتبة التلاوات — فلتر بكارت + لوحات منبثقة + نتائج مباشرة. بدون أي خانة بحث عامة. */
 (function () {
   'use strict';
@@ -259,7 +270,7 @@
     dl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
     head.appendChild(dl);
     body.appendChild(head);
-    body.appendChild(el('p', 'rsub', x.n + ' · ' + (x.rw || 'غير مصنف') + ' · ' + (x.k || '—') + ' · ' + ((x.j && x.j.length) ? ('الجزء ' + fmt(x.j[0])) : '')));
+    body.appendChild(e(function(){var _p=l('p','rsub', x.n + ' · ' + (x.rw || 'غير مصنف') + ' · ' + (x.k || '—') + ' · ' + ((x.j && x.j.length) ? ('الجزء ' + fmt(x.j[0])) : ''));try{var _s=qvSrc(x);if(_s&&_p&&_p.appendChild){_p.appendChild(document.createTextNode(' · المصدر: '));var _a=document.createElement('a');_a.href=_s.u;_a.target='_blank';_a.rel='noopener nofollow';_a.textContent=_s.l;_p.appendChild(_a);}}catch(e){}return _p;})());
     c.appendChild(body);
 
     var side = el('div', 'rside');
