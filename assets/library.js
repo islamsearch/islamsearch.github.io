@@ -7,7 +7,8 @@
   var PAGE = 20;
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬').replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  function t2s(s) { var m = Math.floor((s || 0) / 60), q = Math.floor((s || 0) % 60); return m + ':' + (q < 10 ? '0' : '') + q; }
+  function t2s(s) { var m = Math.floor((s || 0) / 60), q = Math.floor((s || 0) % 60); return fmt(m) + ':' + (q < 10 ? '٠' : '') + fmt(q); }
+  function setT(el, v) { el.innerHTML = '<bdi>' + t2s(v) + '</bdi>'; }
 
   var st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 };
   var flat = [], surahNames = [];
@@ -172,8 +173,8 @@
     bar.appendChild(fill);
 
     var times = el('div', 'ap-times');
-    var cur = el('span', 'ap-cur', '0:00'); cur.dir = 'ltr';
-    var dur = el('span', 'ap-dur', '—'); dur.dir = 'ltr';
+    var cur = el('span', 'ap-cur', '٠:٠٠');
+    var dur = el('span', 'ap-dur', '—');
     times.appendChild(cur); times.appendChild(dur);
 
     var btns = el('div', 'ap-btns');
@@ -208,9 +209,9 @@
         var p = Math.max(0, Math.min(1, au.currentTime / d));
         fill.style.width = (p * 100) + '%';
         bar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
-        dur.textContent = t2s(d);
+        setT(dur, d);
       }
-      cur.textContent = t2s(au.currentTime || 0);
+      setT(cur, au.currentTime || 0);
     }
     function setPlaying(on) {
       pb.innerHTML = on ? IC.pause : IC.play;
@@ -272,7 +273,7 @@
       var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
       var ratio = Math.max(0, Math.min(1, (rtl ? (r.right - clientX) : (clientX - r.left)) / r.width));
       fill.style.width = (ratio * 100) + '%';
-      cur.textContent = t2s(ratio * au.duration);
+      setT(cur, ratio * au.duration);
       au.currentTime = ratio * au.duration;
     }
     bar.addEventListener('pointerdown', function (e) {
@@ -293,7 +294,7 @@
     au.addEventListener('timeupdate', paint);
     au.addEventListener('play', function () { setPlaying(true); });
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
-    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; cur.textContent = '0:00'; });
+    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; setT(cur, 0); });
     paintVol();
     return c;
   }
