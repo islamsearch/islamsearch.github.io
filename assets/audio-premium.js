@@ -115,6 +115,7 @@
         '</div>' +
         '<div class="qv-info">' +
           '<div class="qv-info-latin"></div>' +
+          '<div class="qv-info-sub"></div>' +
           '<div class="qv-info-chips"></div>' +
         '</div>' +
         '<div class="qv-bar">' +
@@ -502,6 +503,8 @@
     if (hw) hw.textContent = rw ? 'برواية ' + rw : (reciter || 'المشغّل');
     var hc = mini.querySelector('.qv-head-cnt');
     if (hc) hc.textContent = count ? 'عدد العناصر ' + count : (reciter || '');
+    var isub = mini.querySelector('.qv-info-sub');
+    if (isub) isub.textContent = reciter + (rw ? ' · رواية ' + rw : '');
 
     var d1 = mini.querySelector('.qv-disc-1'), d2 = mini.querySelector('.qv-disc-2'), d3 = mini.querySelector('.qv-disc-3');
     if (d1) d1.textContent = surah || 'تلاوة';
