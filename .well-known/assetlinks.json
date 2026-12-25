@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tartilquran.app",
+      "sha256_cert_fingerprints": [
+        "B2:FB:B9:B1:D0:3F:F9:53:34:74:06:EF:19:65:4A:97:81:97:B1:97:95:E0:62:96:EF:B3:F1:5E:A1:77:D6:09"
+      ]
+    }
+  }
+]
