@@ -36,3 +36,5 @@ mkdir -p out
 cp "$APK" out/tartil.apk
 echo "== final =="
 ls -l out/tartil.apk
+
+# trigger: 2026-12-25T06:42:06Z
