@@ -613,7 +613,10 @@
             });
           });
         });
-        return { flat: all };
+        return fetch('/data/filter.json').then(function (r) { return r.json(); }).then(function (d) {
+          surahNames = ((d.quran && d.quran.surahs) || []).map(function (x) { return x.n; });
+          return { flat: all, quran: d.quran };
+        });
       });
     });
   }
