@@ -140,15 +140,8 @@
     play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg>',
     sound: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 8.5a4.5 4.5 0 0 1 0 7"/></svg>',
-    mute: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>',
-    repeat: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/></svg>',
-    heart: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.4 12 20 12 20z"/></svg>',
-    heartOn: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.4 12 20 12 20z"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-    share: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>',
-    book: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>'
+    mute: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>'
   };
-  var SLUG = {}, RATE = [1, 1.25, 1.5, 2, 0.5, 0.75], rate = 1;
   var vol = 1, muted = false, playing = null;
   function applyVol(au) { try { au.volume = vol; au.muted = muted; } catch (e) {} }
 
@@ -200,64 +193,6 @@
     vs.className = 'ap-vol'; vs.setAttribute('aria-label', 'مستوى الصوت');
     pop.appendChild(mute2); pop.appendChild(vs);
 
-    var spb = el('button', 'ap-btn ap-rate', '1×');
-    spb.type = 'button'; spb.setAttribute('aria-label', 'سرعة التشغيل');
-    var rpb = el('button', 'ap-btn', ''); rpb.type = 'button'; rpb.innerHTML = IC.repeat;
-    rpb.setAttribute('aria-label', 'تكرار التلاوة'); rpb.setAttribute('aria-pressed', 'false');
-    var fvb = el('button', 'ap-btn', ''); fvb.type = 'button';
-    fvb.setAttribute('aria-label', 'إضافة إلى المفضلة');
-    var cpb = el('button', 'ap-btn', ''); cpb.type = 'button'; cpb.innerHTML = IC.copy;
-    cpb.setAttribute('aria-label', 'نسخ رابط التلاوة');
-    var shb = el('button', 'ap-btn', ''); shb.type = 'button'; shb.innerHTML = IC.share;
-    shb.setAttribute('aria-label', 'مشاركة التلاوة');
-    var mkb = document.createElement('a');
-    mkb.className = 'ap-btn ap-book'; mkb.innerHTML = IC.book;
-    mkb.setAttribute('aria-label', 'افتح هذه السورة في المصحف');
-    mkb.href = '/mushaf/?r=' + encodeURIComponent(SLUG[x.n] || '') + '&s=' + x.s;
-    mkb.addEventListener('click', function () { saveState(true); });
-    btns.appendChild(spb); btns.appendChild(rpb); btns.appendChild(fvb);
-    btns.appendChild(cpb); btns.appendChild(shb); btns.appendChild(mkb);
-
-    function favKey() { return 'qv-fav'; }
-    function isFav() {
-      try { return (JSON.parse(localStorage.getItem(favKey()) || '[]')).indexOf(x.u) >= 0; } catch (e) { return false; }
-    }
-    function paintFav() { fvb.innerHTML = isFav() ? IC.heartOn : IC.heart; fvb.classList.toggle('on', isFav()); }
-    paintFav();
-    fvb.addEventListener('click', function () {
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem(favKey()) || '[]'); } catch (e) {}
-      var i = list.indexOf(x.u);
-      if (i >= 0) list.splice(i, 1); else list.push(x.u);
-      try { localStorage.setItem(favKey(), JSON.stringify(list.slice(-200))); } catch (e) {}
-      paintFav(); toast(i >= 0 ? 'تم الحذف من المفضلة' : 'تم الحفظ في المفضلة');
-    });
-    function shareUrl() { return location.origin + '/mushaf/?r=' + encodeURIComponent(SLUG[x.n] || '') + '&s=' + x.s; }
-    cpb.addEventListener('click', function () {
-      var u = shareUrl();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(u).then(function () { toast('تم نسخ الرابط'); }, function () { toast(u); });
-      } else { toast(u); }
-    });
-    shb.addEventListener('click', function () {
-      if (navigator.share) { navigator.share({ title: 'Tartil', url: shareUrl() }).catch(function () {}); }
-      else if (navigator.clipboard) { navigator.clipboard.writeText(shareUrl()).then(function () { toast('تم نسخ الرابط'); }, function () {}); }
-    });
-    spb.addEventListener('click', function () {
-      var i = RATE.indexOf(rate);
-      rate = RATE[(i + 1) % RATE.length];
-      spb.textContent = (rate === 1 ? '1' : String(rate)) + '×';
-      [].forEach.call(document.querySelectorAll('.qv-audio audio'), function (a) { try { a.playbackRate = rate; } catch (e) {} });
-      try { au.playbackRate = rate; } catch (e) {}
-      toast('سرعة التشغيل ' + spb.textContent);
-    });
-    rpb.addEventListener('click', function () {
-      au.loop = !au.loop;
-      rpb.classList.toggle('on', au.loop);
-      rpb.setAttribute('aria-pressed', au.loop ? 'true' : 'false');
-      toast(au.loop ? 'تكرار التلاوة مفعّل' : 'تكرار التلاوة متوقف');
-    });
-
     pl.appendChild(bar); pl.appendChild(times); pl.appendChild(btns); pl.appendChild(pop);
     side.appendChild(pl);
     c.appendChild(side);
@@ -287,7 +222,6 @@
       if (au.paused) {
         if (playing && playing !== au) { try { playing.pause(); } catch (e) {} }
         playing = au;
-        mini(x, au);
         var pr = au.play();
         if (pr && pr.catch) pr.catch(function () { setPlaying(false); });
         setPlaying(true);
@@ -364,62 +298,6 @@
     paintVol();
     return c;
   }
-
-  var MINI = null, MINI_AU = null, MINI_X = null;
-  function saveState(force) {
-    if (!MINI_X || !MINI_AU) return;
-    try {
-      sessionStorage.setItem('qv-play', JSON.stringify({
-        r: SLUG[MINI_X.n] || '', s: MINI_X.s, u: MINI_X.u, t: MINI_AU.currentTime || 0,
-        playing: !MINI_AU.paused, name: MINI_X.n, rate: rate
-      }));
-    } catch (e) {}
-  }
-  function fmtT(s) { s = Math.max(0, Math.floor(s || 0)); var m = Math.floor(s / 60), q = s % 60; return m + ':' + (q < 10 ? '0' : '') + q; }
-  function toast(msg) {
-    var t = document.getElementById('qv-toast');
-    if (!t) {
-      t = el('div', 'qv-toast'); t.id = 'qv-toast'; t.setAttribute('role', 'status');
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.classList.add('on');
-    clearTimeout(t._h);
-    t._h = setTimeout(function () { t.classList.remove('on'); }, 2200);
-  }
-  function mini(x, au) {
-    MINI_X = x; MINI_AU = au;
-    if (!MINI) {
-      MINI = el('div', 'qv-mini');
-      MINI.innerHTML = '<button class="qv-mini-p" type="button" aria-label="تشغيل/إيقاف"></button>'
-        + '<div class="qv-mini-t"><b></b><span></span></div>'
-        + '<div class="qv-mini-bar"><i></i></div>'
-        + '<a class="qv-mini-open" href="#">المصحف</a>'
-        + '<button class="qv-mini-x" type="button" aria-label="إغلاق المشغّل">×</button>';
-      document.body.appendChild(MINI);
-      MINI.querySelector('.qv-mini-p').addEventListener('click', function () {
-        if (!MINI_AU) return;
-        if (MINI_AU.paused) MINI_AU.play().catch(function () {}); else MINI_AU.pause();
-      });
-      MINI.querySelector('.qv-mini-x').addEventListener('click', function () {
-        if (MINI_AU) { try { MINI_AU.pause(); } catch (e) {} }
-        MINI.classList.remove('on');
-      });
-    }
-    MINI.querySelector('.qv-mini-t b').textContent = 'سورة ' + (surahNames[x.s - 1] || x.s);
-    MINI.querySelector('.qv-mini-t span').textContent = x.n;
-    MINI.querySelector('.qv-mini-open').href = '/mushaf/?r=' + encodeURIComponent(SLUG[x.n] || '') + '&s=' + x.s;
-    MINI.classList.add('on');
-    document.body.classList.add('qv-has-mini');
-    paintMini();
-  }
-  function paintMini() {
-    if (!MINI || !MINI_AU) return;
-    var p = MINI_AU.duration ? (MINI_AU.currentTime / MINI_AU.duration) * 100 : 0;
-    MINI.querySelector('.qv-mini-bar i').style.width = Math.min(100, p) + '%';
-    MINI.querySelector('.qv-mini-p').innerHTML = MINI_AU.paused ? IC.play : IC.pause;
-  }
-  setInterval(function () { if (MINI && MINI.classList.contains('on')) { paintMini(); saveState(); } }, 1000);
 
   function render() {
     host.innerHTML = '';
@@ -506,10 +384,6 @@
     return fetch('/data/filter.json').then(function (r) { return r.json(); });
   }).then(function (d) {
     surahNames = (d.quran.surahs || []).map(function (x) { return x.n; });
-    (d.quran.reciters || []).forEach(function (r) {
-      var u = (r.u || '').split('/');
-      if (u.length > 1 && u[1]) SLUG[r.n] = u[1];
-    });
     var names = {};
     flat.forEach(function (x) { names[x.n] = 1; });
     if (st.reciter && !names[st.reciter]) { st.reciter = null; st.np = 1; sync(); }
