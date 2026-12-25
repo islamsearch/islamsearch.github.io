@@ -1161,3 +1161,14 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-full > .qv-info { padding: 16px 22px 18px; }
   .qv-full > .qv-nextrow { padding: 12px 18px; }
 }
+
+/* توزيع رأسي متوازن في عمود سطح المكتب */
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full { row-gap: 18px; }
+  .qv-full > .qv-info, .qv-full > .qv-nextrow { align-self: center; }
+  .qv-full > .qv-hero { width: 400px; }
+  .qv-mini.expanded .qv-full { grid-template-columns: 400px minmax(0, 560px); }
+  .qv-full > .qv-info { padding: 22px 26px 24px; }
+  .qv-full > .qv-nextrow { padding: 16px 20px; }
+  .qv-full > .qv-bar { padding: 16px 24px; }
+}
