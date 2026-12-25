@@ -206,7 +206,7 @@
     var pl = isVideo ? [] : pool();
     var vmap = data.quran.vmap || {};
 
-    /* 1) النوع */
+    /* ١) النوع */
     var vids = data.quran.vreciters || [];
     var hasVideo = !st.reciter || vids.some(function (v) { return v.n === st.reciter; });
     var typeOpts = data.quran.types.filter(function (t) { return t.k !== 'video' || hasVideo; })
@@ -215,7 +215,7 @@
       function (v) { st.type = v; if (v === 'video') { st.riwayah = null; } ui.br = null; render(); },
       function () { st.type = 'audio'; ui.br = null; render(); }, false));
 
-    /* 2) القارئ */
+    /* ٢) القارئ */
     var recOpts;
     if (isVideo) {
       recOpts = Object.keys(vmap).map(function (n) {
@@ -231,7 +231,7 @@
       function (v) { st.reciter = v; ui.br = null; render(); },
       function () { st.reciter = null; ui.br = null; render(); }, true));
 
-    /* 3) الرواية (للصوتي فقط) */
+    /* ٣) الرواية (للصوتي فقط) */
     var pl2 = st.reciter ? pl.filter(function (r) { return r.n === st.reciter; }) : pl;
     if (!isVideo) {
       var rw = {};
@@ -245,7 +245,7 @@
         function () { st.riwayah = null; ui.br = null; render(); }, true));
     }
 
-    /* 3أ) الرواية + نوع التلاوة للفيديو — نفس فروع الصوتي */
+    /* ٣أ) الرواية + نوع التلاوة للفيديو — نفس فروع الصوتي */
     if (isVideo) {
       var vd = data.quran.vdet || {};
       var vpool = [];
@@ -270,7 +270,7 @@
           function () { st.kind = null; ui.br = null; render(); }, false));
       }
     }
-    /* 3ب) نوع التلاوة (مرتّل/مجوّد) — يظهر بس لو القارئ عنده الاتنين */
+    /* ٣ب) نوع التلاوة (مرتّل/مجوّد) — يظهر بس لو القارئ عنده الاتنين */
     if (!isVideo) {
       var kk = {};
       pl2.forEach(function (r) { (r.k || []).forEach(function (x) { kk[x] = (kk[x] || 0) + r.t; }); });
@@ -283,7 +283,7 @@
       }
     }
 
-    /* 4) الجزء — مقفول لو سورة مختارة */
+    /* ٤) الجزء — مقفول لو سورة مختارة */
     var jm = {};
     if (!isVideo) {
       pl2.forEach(function (r) { Object.keys(r.j).forEach(function (k) { jm[k] = (jm[k] || 0) + r.j[k]; }); });
@@ -309,7 +309,7 @@
       function (v) { st.juz = v; ui.br = null; render(); },
       function () { st.juz = null; ui.br = null; render(); }, true));
 
-    /* 5) السورة — لو جزء مختار، سور الجزء بس */
+    /* ٥) السورة — لو جزء مختار، سور الجزء بس */
     var sm = {}, surOpts;
     if (!isVideo) {
       pl2.forEach(function (r) { Object.keys(r.s).forEach(function (k) { sm[k] = (sm[k] || 0) + r.s[k]; }); });
