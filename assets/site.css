@@ -862,3 +862,5 @@ body.qv-drawer-lock{overflow:auto}
 .frow-sel:focus{outline:2px solid rgba(201,162,74,.4);border-radius:6px}
 .frow-sel option{background:var(--surface);color:var(--text)}
 .qv-rcfilter-go{display:block;text-align:center;margin-top:.7rem}
+/* إخفاء نتائج البحث (hidden مش بيشتغل مع display المضبوط في الـtiles) */
+.qv-hide{display:none!important}
