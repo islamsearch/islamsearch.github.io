@@ -1,0 +1,415 @@
+/* فلتر البحث — شجرة فروع مقفولة تحت مربع البحث */
+(function () {
+  'use strict';
+  var box = document.getElementById('sbox');
+  if (!box) return;
+  var btn = document.getElementById('fbtn');
+  var panel = document.getElementById('spanel');
+  var chips = document.getElementById('schips');
+  var form = document.getElementById('sform');
+  var input = document.getElementById('q');
+  var data = null, hidx = null, hloading = false, loading = false;
+  var st = { topic: null, type: 'audio', reciter: null, riwayah: null, surah: null, juz: null,
+             book: null, page: null, qtext: '' };
+  var ui = { br: null, q: {} };
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+
+  function fmt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬').replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  function norm(s) {
+    return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  function load(cb) {
+    if (data) { cb(); return; }
+    if (loading) return;
+    loading = true;
+    panel.innerHTML = '<div class="qv-panel-load">جارٍ التحميل…</div>';
+    fetch('data/filter.json').then(function (r) { return r.json(); }).then(function (d) {
+      data = d; loading = false; cb();
+    }).catch(function () {
+      loading = false;
+      panel.innerHTML = '<div class="qv-panel-load">تعذّر تحميل الفلتر. جرّب تحديث الصفحة.</div>';
+    });
+  }
+  function loadHidx(cb) {
+    if (hidx) { cb(); return; }
+    if (hloading) return;
+    hloading = true;
+    fetch('data/hadith_index.json').then(function (r) { return r.json(); }).then(function (d) {
+      hidx = d; hloading = false; cb();
+    }).catch(function () { hloading = false; cb(); });
+  }
+
+  /* ---------- الحساب ---------- */
+  function pool() {
+    var q = data.quran;
+    return q.reciters.filter(function (r) {
+      if (st.riwayah && r.r !== st.riwayah) return false;
+      if (st.surah && !r.s[st.surah]) return false;
+      if (st.juz && !r.j[st.juz]) return false;
+      return true;
+    });
+  }
+  function recCount(r) {
+    if (st.surah) return r.s[st.surah] || 0;
+    if (st.juz) return r.j[st.juz] || 0;
+    return r.t;
+  }
+
+  /* ---------- عناصر ---------- */
+  function opt(label, count, active, onclick) {
+    var b = el('button', 'qv-opt' + (active ? ' on' : ''));
+    b.type = 'button';
+    b.appendChild(el('span', 'qv-opt-n', label));
+    if (count != null) b.appendChild(el('i', 'qv-opt-c', fmt(count)));
+    b.addEventListener('click', onclick);
+    return b;
+  }
+
+  /* سطر فرع: اسمه + القيمة المختارة + مسح صغير، ويفتح خانة بحث وقايمة */
+  function branch(k, title, value, opts, onpick, onclear, searchable) {
+    var open = ui.br === k;
+    var row = el('div', 'qv-br' + (open ? ' open' : ''));
+    var head = el('button', 'qv-brh');
+    head.type = 'button';
+    head.appendChild(el('span', 'qv-brn', title));
+    head.appendChild(el('span', 'qv-brv' + (value ? ' on' : ''), value || 'الكل'));
+    if (value) {
+      var x = el('i', 'qv-brx', '×');
+      x.setAttribute('role', 'button');
+      x.setAttribute('aria-label', 'مسح ' + title);
+      x.addEventListener('click', function (ev) { ev.stopPropagation(); onclear(); });
+      head.appendChild(x);
+    }
+    head.addEventListener('click', function () { ui.br = open ? null : k; render(); });
+    row.appendChild(head);
+
+    if (open) {
+      var body = el('div', 'qv-brb');
+      var q = ui.q[k] || '';
+      if (searchable) {
+        var inp = el('input', 'qv-brs');
+        inp.type = 'search';
+        inp.placeholder = 'اكتب للبحث…';
+        inp.value = q;
+        inp.setAttribute('aria-label', 'بحث في ' + title);
+        inp.addEventListener('input', function () {
+          ui.q[k] = inp.value;
+          fill(list, opts, inp.value, onpick);
+        });
+        body.appendChild(inp);
+      }
+      var list = el('div', 'qv-brl');
+      fill(list, opts, q, onpick);
+      body.appendChild(list);
+      row.appendChild(body);
+      setTimeout(function () {
+        var f = row.querySelector('.qv-brs');
+        if (f && !q) f.focus({ preventScroll: true });
+      }, 30);
+    }
+    return row;
+  }
+  function fill(list, opts, q, onpick) {
+    list.innerHTML = '';
+    var nq = norm(q);
+    var shown = 0;
+    opts.forEach(function (o) {
+      if (nq && norm(o.n).indexOf(nq) < 0) return;
+      if (!nq && o.c === 0 && !o.v0) return;
+      shown++;
+      if (shown > 200) return;
+      list.appendChild(opt(o.n, o.c, o.on, function () { onpick(o.v); }));
+    });
+    if (!shown) list.appendChild(el('div', 'qv-panel-load', 'مفيش نتايج بالاسم ده.'));
+  }
+
+  /* ---------- الرسم ---------- */
+  function render() {
+    panel.innerHTML = '';
+    if (!st.topic) renderTopics();
+    else if (st.topic === 'quran') renderQuran();
+    else renderHadith();
+    paint();
+  }
+
+  function renderTopics() {
+    panel.appendChild(el('div', 'qv-panel-h', 'اختر التوبيك'));
+    var wrap = el('div', 'qv-topics');
+    data.topics.forEach(function (t) {
+      var b = el('button', 'qv-topic');
+      b.type = 'button';
+      b.appendChild(el('b', null, t.n));
+      b.appendChild(el('span', null, fmt(t.c) + ' مادة'));
+      b.addEventListener('click', function () { st.topic = t.k; ui.br = null; render(); });
+      wrap.appendChild(b);
+    });
+    panel.appendChild(wrap);
+    panel.appendChild(foot());
+  }
+
+  function head(title) {
+    var h = el('div', 'qv-panel-h');
+    var back = el('button', 'qv-back', '‹ كل التوبيكس');
+    back.type = 'button';
+    back.addEventListener('click', function () { st.topic = null; ui.br = null; render(); });
+    h.appendChild(back);
+    h.appendChild(el('span', null, title));
+    return h;
+  }
+
+  function renderQuran() {
+    panel.appendChild(head('القرآن'));
+    var tree = el('div', 'qv-tree');
+    var pl = st.type === 'video' ? [] : pool();
+
+    /* الفلتر الذكي: نوع مش موجود عند القارئ المختار ما يظهرش */
+    var vids = data.quran.vreciters || [];
+    var hasVideo = !st.reciter || vids.some(function (v) { return v.n === st.reciter; });
+    var typeOpts = data.quran.types.filter(function (t) {
+      return t.k !== 'video' || hasVideo;
+    }).map(function (t) { return { n: t.n, c: t.c, v: t.k, on: st.type === t.k }; });
+    tree.appendChild(branch('type', 'النوع',
+      st.type === 'video' ? 'مصوّر' : 'صوتي',
+      typeOpts,
+      function (v) {
+        st.type = v;
+        if (v === 'video') { st.riwayah = null; }
+        ui.br = null; render();
+      },
+      function () { st.type = 'audio'; ui.br = null; render(); }, false));
+
+    if (st.type === 'video') {
+      tree.appendChild(branch('reciter', 'القارئ', st.reciter,
+        data.quran.vreciters.map(function (r) { return { n: r.n, c: r.c, v: r.n, on: st.reciter === r.n }; }),
+        function (v) { st.reciter = v; ui.br = null; render(); },
+        function () { st.reciter = null; ui.br = null; render(); }, true));
+      tree.appendChild(branch('surah', 'السورة', st.surah ? data.quran.surahs[st.surah - 1].n : '',
+        data.quran.vsurahs.map(function (x) {
+          var i = data.quran.surahs.map(function (y) { return y.n; }).indexOf(x.n) + 1;
+          return { n: x.n, c: x.c, v: i, on: st.surah === i };
+        }),
+        function (v) { st.surah = v; ui.br = null; render(); },
+        function () { st.surah = null; ui.br = null; render(); }, true));
+      panel.appendChild(tree);
+      panel.appendChild(foot());
+      return;
+    }
+
+    tree.appendChild(branch('reciter', 'القارئ', st.reciter,
+      pl.map(function (r) { return { n: r.n, c: recCount(r), v: r.n, on: st.reciter === r.n }; }),
+      function (v) { st.reciter = v; ui.br = null; render(); },
+      function () { st.reciter = null; ui.br = null; render(); }, true));
+
+    /* الفلتر الذكي: لو قارئ مختار، السور والأجزاء والروايات تبقى بتاعته هو بس */
+    var pl2 = st.reciter ? pl.filter(function (r) { return r.n === st.reciter; }) : pl;
+    var rw = {};
+    pl2.forEach(function (r) { if (r.r) rw[r.r] = (rw[r.r] || 0) + r.t; });
+    tree.appendChild(branch('riwayah', 'الرواية', st.riwayah,
+      data.quran.riwayahs.map(function (x) { return { n: x.n, c: rw[x.n] || 0, v: x.n, on: st.riwayah === x.n }; }),
+      function (v) { st.riwayah = v; ui.br = null; render(); },
+      function () { st.riwayah = null; ui.br = null; render(); }, true));
+
+    var sm = {};
+    pl2.forEach(function (r) { Object.keys(r.s).forEach(function (k) { sm[k] = (sm[k] || 0) + r.s[k]; }); });
+    tree.appendChild(branch('surah', 'السورة', st.surah ? data.quran.surahs[st.surah - 1].n : '',
+      data.quran.surahs.map(function (x, i) { return { n: x.n, c: sm[i + 1] || 0, v: i + 1, on: st.surah === i + 1 }; }),
+      function (v) { st.surah = v; ui.br = null; render(); },
+      function () { st.surah = null; ui.br = null; render(); }, true));
+
+    var jm = {};
+    pl2.forEach(function (r) { Object.keys(r.j).forEach(function (k) { jm[k] = (jm[k] || 0) + r.j[k]; }); });
+    tree.appendChild(branch('juz', 'الجزء', st.juz ? data.quran.juzs[st.juz - 1].n : '',
+      data.quran.juzs.map(function (x, i) { return { n: x.n, c: jm[i + 1] || 0, v: i + 1, on: st.juz === i + 1 }; }),
+      function (v) { st.juz = v; ui.br = null; render(); },
+      function () { st.juz = null; ui.br = null; render(); }, true));
+
+    panel.appendChild(tree);
+    panel.appendChild(foot());
+  }
+
+  function renderHadith() {
+    panel.appendChild(head('الحديث'));
+    var tree = el('div', 'qv-tree');
+    var books = data.hadith.books;
+
+    tree.appendChild(branch('book', 'الكتاب', st.book,
+      books.map(function (b) { return { n: b.n, c: b.c, v: b.n, on: st.book === b.n }; }),
+      function (v) { st.book = v; st.page = null; ui.br = null; render(); },
+      function () { st.book = null; st.page = null; ui.br = null; render(); }, true));
+
+    var bk = books.filter(function (b) { return b.n === st.book; })[0];
+    if (bk) {
+      tree.appendChild(branch('page', 'الصفحة', st.page ? 'صفحة ' + st.page : '',
+        bk.p.map(function (p) { return { n: 'صفحة ' + p.n, c: p.c, v: p.n, on: st.page === p.n }; }),
+        function (v) { st.page = v; ui.br = null; render(); },
+        function () { st.page = null; ui.br = null; render(); }, true));
+    }
+
+    /* بحث في النص: نتايج حقيقية من فهرس الأحاديث */
+    var openT = ui.br === 'text';
+    var row = el('div', 'qv-br' + (openT ? ' open' : ''));
+    var h = el('button', 'qv-brh');
+    h.type = 'button';
+    h.appendChild(el('span', 'qv-brn', 'بحث في النص'));
+    h.appendChild(el('span', 'qv-brv' + (st.qtext ? ' on' : ''), st.qtext || 'اكتب كلمة'));
+    h.addEventListener('click', function () { ui.br = openT ? null : 'text'; render(); });
+    row.appendChild(h);
+    if (openT) {
+      var body = el('div', 'qv-brb');
+      var tin = el('input', 'qv-brs');
+      tin.type = 'search';
+      tin.placeholder = 'اكتب كلمة من الحديث…';
+      tin.value = st.qtext;
+      var res = el('div', 'qv-hres');
+      body.appendChild(tin); body.appendChild(res);
+      row.appendChild(body);
+      var timer = null;
+      function run() {
+        var q = norm(st.qtext);
+        res.innerHTML = '';
+        if (q.length < 2) { res.appendChild(el('div', 'qv-panel-load', 'اكتب حرفين على الأقل.')); return; }
+        if (!hidx) { res.appendChild(el('div', 'qv-panel-load', 'جارٍ التحميل…')); loadHidx(run); return; }
+        var out = 0;
+        hidx.items.forEach(function (it) {
+          if (out >= 25) return;
+          var b = hidx.books[it[0]];
+          if (st.book && b.n !== st.book) return;
+          if (st.page && it[1] !== st.page) return;
+          if (norm(it[3]).indexOf(q) < 0) return;
+          out++;
+          var a = el('a');
+          a.href = 'hadith/' + b.s + '/p' + it[1] + '/';
+          a.appendChild(el('b', null, b.n + ' · صفحة ' + it[1] + ' · حديث ' + it[2]));
+          a.appendChild(el('span', null, it[3].slice(0, 150) + (it[3].length > 150 ? '…' : '')));
+          res.appendChild(a);
+        });
+        if (!out) res.appendChild(el('div', 'qv-panel-load', 'مفيش حديث فيه الكلمة دي.'));
+      }
+      tin.addEventListener('input', function () {
+        st.qtext = tin.value;
+        clearTimeout(timer); timer = setTimeout(run, 220);
+      });
+      setTimeout(function () { tin.focus({ preventScroll: true }); run(); }, 30);
+    }
+    tree.appendChild(row);
+
+    panel.appendChild(tree);
+    panel.appendChild(foot());
+  }
+
+  function foot() {
+    var f = el('div', 'qv-panel-f');
+    var clear = el('button', 'qv-btn-clear', 'مسح');
+    clear.type = 'button';
+    clear.addEventListener('click', function () {
+      st = { topic: st.topic, type: 'audio', reciter: null, riwayah: null, surah: null, juz: null,
+             book: null, page: null, qtext: '' };
+      ui = { br: null, q: {} };
+      render();
+    });
+    var done = el('button', 'qv-btn-done', 'تم');
+    done.type = 'button';
+    done.addEventListener('click', function () { close(); var u = target(); if (u) location.href = u; });
+    f.appendChild(clear);
+    f.appendChild(done);
+    return f;
+  }
+
+  function target() {
+    if (!st.topic) return '';
+    if (st.topic === 'hadith') {
+      var bk = data.hadith.books.filter(function (b) { return b.n === st.book; })[0];
+      if (bk && st.page) {
+        var pg = bk.p.filter(function (p) { return p.n === st.page; })[0];
+        if (pg) return pg.u;
+      }
+      if (bk) return bk.u;
+      return 'hadith/';
+    }
+    if (st.type === 'video') return 'videos/';
+    var r = data.quran.reciters.filter(function (x) { return x.n === st.reciter; })[0];
+    if (r && st.surah) return r.u + '?s=' + st.surah;
+    if (r) return r.u;
+    if (st.surah) return data.quran.surahs[st.surah - 1].u;
+    if (st.juz) return data.quran.juzs[st.juz - 1].u;
+    if (st.riwayah) {
+      var rw = data.quran.riwayahs.filter(function (x) { return x.n === st.riwayah; })[0];
+      if (rw) return rw.u;
+    }
+    return 'search/quran/';
+  }
+
+  /* ---------- الوسوم داخل المربع ---------- */
+  function paint() {
+    chips.innerHTML = '';
+    function chip(label, clearFn) {
+      var c = el('span', 'qv-chip-s');
+      c.appendChild(el('span', null, label));
+      var x = el('button', 'qv-chip-x', '×');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'إزالة ' + label);
+      x.addEventListener('click', function () { clearFn(); render(); });
+      c.appendChild(x);
+      chips.appendChild(c);
+    }
+    if (st.topic) {
+      var t = data.topics.filter(function (x) { return x.k === st.topic; })[0];
+      if (t) chip(t.n, function () { st.topic = null; ui.br = null; });
+    }
+    if (st.topic === 'quran') {
+      if (st.type === 'video') chip('مصوّر', function () { st.type = 'audio'; });
+      if (st.reciter) chip(st.reciter, function () { st.reciter = null; });
+      if (st.riwayah) chip(st.riwayah, function () { st.riwayah = null; });
+      if (st.surah) chip(data.quran.surahs[st.surah - 1].n, function () { st.surah = null; });
+      if (st.juz) chip(data.quran.juzs[st.juz - 1].n, function () { st.juz = null; });
+    }
+    if (st.topic === 'hadith') {
+      if (st.book) chip(st.book, function () { st.book = null; st.page = null; });
+      if (st.page) chip('صفحة ' + st.page, function () { st.page = null; });
+    }
+    box.classList.toggle('has-chips', chips.children.length > 0);
+  }
+
+  /* ---------- الفتح والإغلاق ---------- */
+  function open() {
+    box.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    load(function () { render(); });
+  }
+  function close() {
+    box.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+  }
+  btn.addEventListener('click', function () {
+    if (box.classList.contains('open')) close(); else open();
+  });
+  document.addEventListener('click', function (e) {
+    if (!box.classList.contains('open')) return;
+    if (!document.contains(e.target)) return;
+    if (box.contains(e.target)) return;
+    close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && box.classList.contains('open')) close();
+  });
+  form.addEventListener('submit', function (e) {
+    if (input && !input.value.trim()) {
+      e.preventDefault();
+      if (st.topic) { close(); location.href = target(); } else { open(); }
+    }
+  });
+  load(function () { paint(); });
+})();
