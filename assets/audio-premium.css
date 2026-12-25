@@ -1110,3 +1110,17 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-full > .qv-hero { width: 430px; }
   .qv-full > .qv-head { max-width: 1114px; }
 }
+
+/* إزالة أي إطار قديم حول منطقة القرص + تكبير القرص على الشاشات الكبيرة */
+.qv-hero { border: 0 !important; box-shadow: none !important; }
+@media (min-width: 900px) {
+  .qv-full > .qv-hero { height: auto; align-self: center; justify-self: center; }
+  .qv-mini.expanded .qv-full { grid-template-columns: 440px 540px; column-gap: 52px; row-gap: 20px; }
+  .qv-full > .qv-hero { width: 440px; }
+  .qv-full > .qv-head { max-width: 1032px; }
+}
+@media (min-width: 1500px) {
+  .qv-mini.expanded .qv-full { grid-template-columns: 480px 640px; column-gap: 72px; }
+  .qv-full > .qv-hero { width: 480px; }
+  .qv-full > .qv-head { max-width: 1192px; }
+}
