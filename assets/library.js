@@ -156,7 +156,8 @@
     bar.setAttribute('aria-valuemin', '0');
     var fill = el('span', 'ap-fill');
     var knob = el('span', 'ap-knob');
-    bar.appendChild(fill); bar.appendChild(knob);
+    fill.appendChild(knob);
+    bar.appendChild(fill);
     var dur = el('span', 'ap-dur', '—');
     top.appendChild(cur); top.appendChild(bar); top.appendChild(dur);
 
@@ -177,9 +178,13 @@
     var dl = document.createElement('a'); dl.className = 'ap-dl'; dl.href = x.u; dl.textContent = 'تنزيل';
     dl.setAttribute('download', ''); dl.setAttribute('rel', 'noopener');
     btns.appendChild(pb); btns.appendChild(b10); btns.appendChild(f10);
-    btns.appendChild(mb); btns.appendChild(vs); btns.appendChild(dl);
+    btns.appendChild(mb); btns.appendChild(dl);
 
-    pl.appendChild(top); pl.appendChild(btns);
+    var volrow = el('div', 'ap-volrow');
+    var vico = el('span', 'ap-vico'); vico.innerHTML = IC.sound; vico.setAttribute('aria-hidden', 'true');
+    volrow.appendChild(vico); volrow.appendChild(vs);
+
+    pl.appendChild(top); pl.appendChild(btns); pl.appendChild(volrow);
     side.appendChild(pl);
     c.appendChild(side);
 
@@ -194,7 +199,6 @@
       if (d && isFinite(d)) {
         var p = Math.max(0, Math.min(1, au.currentTime / d));
         fill.style.width = (p * 100) + '%';
-        knob.style.insetInlineStart = (p * 100) + '%';
         bar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
         dur.textContent = t2s(d);
       }
@@ -259,7 +263,6 @@
       var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
       var ratio = Math.max(0, Math.min(1, (rtl ? (r.right - clientX) : (clientX - r.left)) / r.width));
       fill.style.width = (ratio * 100) + '%';
-      knob.style.insetInlineStart = (ratio * 100) + '%';
       cur.textContent = t2s(ratio * au.duration);
       au.currentTime = ratio * au.duration;
     }
@@ -283,7 +286,7 @@
     au.addEventListener('progress', paint);
     au.addEventListener('play', function () { setPlaying(true); });
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
-    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; knob.style.insetInlineStart = '0%'; cur.textContent = '٠:٠٠'; });
+    au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; cur.textContent = '٠:٠٠'; });
     paintVol();
     return c;
   }
