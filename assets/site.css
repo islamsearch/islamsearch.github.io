@@ -702,7 +702,7 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 .rside{position:relative;flex:1 1 100%;min-width:0}
 .qv-audio{gap:4px}
 .ap-times{display:flex;justify-content:space-between;align-items:center;width:100%;align-self:stretch;font-size:var(--fs-s);color:var(--muted);line-height:1.3}
-.ap-cur,.ap-dur{flex:0 0 auto;min-width:0;margin:0;white-space:nowrap}
+.ap-cur,.ap-dur{display:inline-block;flex:0 0 auto;width:auto;min-width:max-content;margin:0;white-space:nowrap;text-align:center}
 .ap-btns{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:2px}
 .ap-btn{flex:0 0 44px;min-height:44px;min-width:44px;padding:0}
 .ap-play{flex:0 0 44px}

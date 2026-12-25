@@ -172,8 +172,8 @@
     bar.appendChild(fill);
 
     var times = el('div', 'ap-times');
-    var cur = el('span', 'ap-cur', '٠:٠٠');
-    var dur = el('span', 'ap-dur', '—');
+    var cur = el('span', 'ap-cur', '٠:٠٠'); cur.dir = 'ltr';
+    var dur = el('span', 'ap-dur', '—'); dur.dir = 'ltr';
     times.appendChild(cur); times.appendChild(dur);
 
     var btns = el('div', 'ap-btns');
