@@ -837,3 +837,9 @@ body.qv-mini-expanded { overflow: hidden; }
   border: 1px solid var(--qv-line, #e4e7e5); box-shadow: 0 18px 50px rgba(0,0,0,.14); }
 @media (max-width: 640px) { .qv-full-inner { background: transparent; border: 0; box-shadow: none; padding: 8px 4px; } }
 @media (max-width: 640px) { .qv-mini-ctrls .qv-mini-exp { display: none; } }
+
+/* إصلاح: عنوان الشريط كان أبيض على خلفية بيضاء، وشريط التقدّم كان مخفي على الموبايل */
+.qv-mini .qv-mini-title { color: var(--text) !important; }
+.qv-mini .qv-mini-time { color: var(--muted) !important; }
+.qv-mini .qv-mini-seek { display: block; width: 100%; }
+@media (max-width: 640px) { .qv-mini .qv-mini-seek { display: block; } }
