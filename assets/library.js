@@ -141,14 +141,20 @@
   function card(x) {
     var c = el('article', 'rcard');
     var body = el('div', 'rbody');
-    body.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));
+    var head = el('div', 'rhead');
+    head.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));
+    var dl = document.createElement('a');
+    dl.className = 'ap-dl'; dl.href = x.u; dl.setAttribute('download', '');
+    dl.setAttribute('rel', 'noopener'); dl.setAttribute('aria-label', 'تنزيل التلاوة');
+    dl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+    head.appendChild(dl);
+    body.appendChild(head);
     body.appendChild(el('p', 'rsub', x.n + ' · ' + (x.rw || '—') + ' · ' + (x.k || '—') + ' · الجزء ' + fmt((x.j || [0])[0])));
     c.appendChild(body);
 
     var side = el('div', 'rside');
     var pl = el('div', 'qv-audio');
-    var top = el('div', 'ap-top');
-    var cur = el('span', 'ap-cur', '٠:٠٠');
+
     var bar = el('div', 'ap-bar');
     bar.setAttribute('role', 'slider');
     bar.setAttribute('tabindex', '0');
@@ -158,33 +164,29 @@
     var knob = el('span', 'ap-knob');
     fill.appendChild(knob);
     bar.appendChild(fill);
+
+    var times = el('div', 'ap-times');
+    var cur = el('span', 'ap-cur', '٠:٠٠');
     var dur = el('span', 'ap-dur', '—');
-    top.appendChild(cur); top.appendChild(bar); top.appendChild(dur);
+    times.appendChild(cur); times.appendChild(dur);
 
     var btns = el('div', 'ap-btns');
-    var IC = {
-      play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
-      pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg>',
-      sound: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 8.5a4.5 4.5 0 0 1 0 7"/></svg>',
-      mute: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>'
-    };
     var pb = el('button', 'ap-btn ap-play'); pb.type = 'button'; pb.innerHTML = IC.play; pb.setAttribute('aria-label', 'تشغيل');
     var b10 = el('button', 'ap-btn', '−١٠'); b10.type = 'button'; b10.setAttribute('aria-label', 'رجوع عشر ثوانٍ');
     var f10 = el('button', 'ap-btn', '+١٠'); f10.type = 'button'; f10.setAttribute('aria-label', 'تقديم عشر ثوانٍ');
-    var mb = el('button', 'ap-btn ap-mute'); mb.type = 'button'; mb.innerHTML = IC.sound; mb.setAttribute('aria-label', 'كتم الصوت');
+    var mb = el('button', 'ap-btn ap-mute'); mb.type = 'button'; mb.innerHTML = IC.sound;
+    mb.setAttribute('aria-label', 'مستوى الصوت'); mb.setAttribute('aria-expanded', 'false');
+    btns.appendChild(pb); btns.appendChild(b10); btns.appendChild(f10); btns.appendChild(mb);
+
+    var pop = el('div', 'ap-pop');
+    var mute2 = el('button', 'ap-btn ap-mute2'); mute2.type = 'button'; mute2.innerHTML = IC.sound;
+    mute2.setAttribute('aria-label', 'كتم الصوت');
     var vs = document.createElement('input');
     vs.type = 'range'; vs.min = '0'; vs.max = '1'; vs.step = '0.05'; vs.value = String(vol);
     vs.className = 'ap-vol'; vs.setAttribute('aria-label', 'مستوى الصوت');
-    var dl = document.createElement('a'); dl.className = 'ap-dl'; dl.href = x.u; dl.textContent = 'تنزيل';
-    dl.setAttribute('download', ''); dl.setAttribute('rel', 'noopener');
-    btns.appendChild(pb); btns.appendChild(b10); btns.appendChild(f10);
-    btns.appendChild(mb); btns.appendChild(dl);
+    pop.appendChild(mute2); pop.appendChild(vs);
 
-    var volrow = el('div', 'ap-volrow');
-    var vico = el('span', 'ap-vico'); vico.innerHTML = IC.sound; vico.setAttribute('aria-hidden', 'true');
-    volrow.appendChild(vico); volrow.appendChild(vs);
-
-    pl.appendChild(top); pl.appendChild(btns); pl.appendChild(volrow);
+    pl.appendChild(bar); pl.appendChild(times); pl.appendChild(btns); pl.appendChild(pop);
     side.appendChild(pl);
     c.appendChild(side);
 
@@ -216,10 +218,7 @@
         var pr = au.play();
         if (pr && pr.catch) pr.catch(function () { setPlaying(false); });
         setPlaying(true);
-      } else {
-        au.pause();
-        setPlaying(false);
-      }
+      } else { au.pause(); setPlaying(false); }
     }
     function jump(sec) {
       if (!au.duration || !isFinite(au.duration)) return;
@@ -227,35 +226,39 @@
       paint();
     }
     function paintVol() {
-      mb.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound;
-      mb.setAttribute('aria-label', (muted || vol === 0) ? 'تشغيل الصوت' : 'كتم الصوت');
-      vs.value = String(muted ? 0 : vol);
-      vs.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%');
+      var off = muted || vol === 0;
+      var icon = off ? IC.mute : IC.sound;
+      mb.innerHTML = icon; mute2.innerHTML = icon;
+      mb.setAttribute('aria-label', off ? 'الصوت مكتوم — افتح مستوى الصوت' : 'مستوى الصوت');
+      mute2.setAttribute('aria-label', off ? 'تشغيل الصوت' : 'كتم الصوت');
+      vs.value = String(off ? 0 : vol);
+      vs.style.setProperty('--v', ((off ? 0 : vol) * 100) + '%');
     }
+    function allVol() { [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol); }
 
     pb.addEventListener('click', toggle);
     b10.addEventListener('click', function () { jump(-10); });
     f10.addEventListener('click', function () { jump(10); });
     mb.addEventListener('click', function () {
+      var open = c.classList.toggle('vol-open');
+      mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    mute2.addEventListener('click', function () {
       if (muted || vol === 0) { muted = false; if (vol === 0) vol = 0.6; } else { muted = true; }
-      [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
-      [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
-        b.innerHTML = muted ? IC.mute : IC.sound;
-        b.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
+      allVol(); paintVol();
+      [].forEach.call(document.querySelectorAll('.ap-vol'), function (v) {
+        v.value = String(muted ? 0 : vol); v.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%');
       });
-      [].forEach.call(document.querySelectorAll('.ap-vol'), function (v) { v.value = String(muted ? 0 : vol); v.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%'); });
+      [].forEach.call(document.querySelectorAll('.ap-mute,.ap-mute2'), function (b) { b.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound; });
     });
     vs.addEventListener('input', function () {
       vol = parseFloat(vs.value) || 0;
       muted = vol === 0;
       vs.style.setProperty('--v', (vol * 100) + '%');
-      [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
-      [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
-        b.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound;
-      });
+      allVol();
+      [].forEach.call(document.querySelectorAll('.ap-mute,.ap-mute2'), function (b) { b.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound; });
     });
 
-    /* سحب الشريط بالإصبع أو الماوس */
     var dragging = false;
     function seekTo(clientX) {
       if (!au.duration || !isFinite(au.duration)) return;
@@ -269,8 +272,7 @@
     bar.addEventListener('pointerdown', function (e) {
       dragging = true;
       try { bar.setPointerCapture(e.pointerId); } catch (err) {}
-      seekTo(e.clientX);
-      e.preventDefault();
+      seekTo(e.clientX); e.preventDefault();
     });
     bar.addEventListener('pointermove', function (e) { if (dragging) { seekTo(e.clientX); e.preventDefault(); } });
     function endDrag(e) { dragging = false; try { bar.releasePointerCapture(e.pointerId); } catch (err) {} }
@@ -283,7 +285,6 @@
 
     au.addEventListener('loadedmetadata', function () { paint(); paintVol(); });
     au.addEventListener('timeupdate', paint);
-    au.addEventListener('progress', paint);
     au.addEventListener('play', function () { setPlaying(true); });
     au.addEventListener('pause', function () { if (playing === au) playing = null; setPlaying(false); });
     au.addEventListener('ended', function () { setPlaying(false); fill.style.width = '0'; cur.textContent = '٠:٠٠'; });
