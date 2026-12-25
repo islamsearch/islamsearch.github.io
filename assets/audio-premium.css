@@ -822,3 +822,10 @@ body.qv-has-mini #library #qv-mushaf-panel { height: min(820px, calc(100vh - 160
 .qv-fb.on { border-color: #27865e; color: #126747; background: rgba(39,134,94,.12); }
 body.qv-mini-expanded { overflow: hidden; }
 [data-mode="dark"] .qv-disc-label { background: radial-gradient(circle at 50% 40%, #175c44, #08251b 78%); }
+
+/* القرص كأداة سحب */
+.qv-disc { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.qv-disc:active { cursor: grabbing; }
+.qv-mini.dragging .qv-disc { animation-play-state: paused; }
+.qv-mini.dragging .qv-full-time { color: #126747; font-weight: 800; }
+@media (min-width: 900px) { .qv-full { gap: 20px; } .qv-disc { width: min(300px, 40vh); } }

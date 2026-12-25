@@ -103,7 +103,56 @@
       if (window.QV_FAV_BADGE) window.QV_FAV_BADGE();
       try { document.dispatchEvent(new CustomEvent('qv-fav-change')); } catch (e) {}
     });
+    bindDisc();
     paintRepeat();
+  }
+
+  /* القرص: سحب بالإصبع أو الماوس = تقديم/تأخير في الوقت */
+  function bindDisc() {
+    var disc = mini.querySelector('.qv-disc');
+    if (!disc) return;
+    var dragging = false, lastAngle = 0, wasPlaying = false;
+    disc.setAttribute('role', 'slider');
+    disc.setAttribute('aria-label', 'موضع التشغيل — اسحب القرص');
+    function angleAt(ev) {
+      var r = disc.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+    }
+    disc.addEventListener('pointerdown', function (e) {
+      if (!audio || !isFinite(audio.duration) || !audio.duration) return;
+      dragging = true; wasPlaying = !audio.paused;
+      lastAngle = angleAt(e);
+      mini.classList.add('dragging');
+      try { disc.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    disc.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var a = angleAt(e), d = a - lastAngle;
+      while (d > 180) d -= 360;
+      while (d < -180) d += 360;
+      lastAngle = a;
+      var t = audio.currentTime + (d / 360) * audio.duration;
+      audio.currentTime = Math.max(0, Math.min(audio.duration, t));
+      paint();
+      e.preventDefault();
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      mini.classList.remove('dragging');
+      if (wasPlaying && audio) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    disc.addEventListener('pointerup', endDrag);
+    disc.addEventListener('pointercancel', endDrag);
+    disc.addEventListener('lostpointercapture', endDrag);
+    disc.addEventListener('keydown', function (e) {
+      if (!audio) return;
+      var step = e.shiftKey ? 30 : 5;
+      if (e.key === 'ArrowRight') { jump(step); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { jump(-step); e.preventDefault(); }
+    });
   }
 
   function paintRepeat() {
