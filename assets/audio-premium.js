@@ -1,4 +1,4 @@
-/* Tartil — المشغّل الصوتي العام: شريط مصغّر + مشغّل كامل بقرص دوّار وتكرار. */
+/* Tartil — المشغّل الصوتي: شريط أخضر مصغّر + مشغّل كامل بقرص دوّار وتكرار وتالي/سابق. */
 (function () {
   'use strict';
 
@@ -14,7 +14,9 @@
   var IC = {
     play: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg>',
-    up: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+    prev: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="17" y="5" width="2.4" height="14" rx="1.2"/><path d="M6 5.5v13L15 12z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="4.6" y="5" width="2.4" height="14" rx="1.2"/><path d="M18 5.5v13L9 12z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
   };
 
   function getRepeat() {
@@ -27,6 +29,42 @@
     try { document.dispatchEvent(new CustomEvent('qv-repeat-change', { detail: { mode: v } })); } catch (e) {}
   }
   var REPEAT_LABEL = { off: 'بدون تكرار', one: 'تكرار التلاوة', all: 'تكرار القائمة' };
+  var REPEAT_ICON = { off: '↺', one: '1', all: '∞' };
+
+  /* ---------- قائمة التلاوات: السابق والتالي لنفس الشيخ ---------- */
+  function cards() { return [].slice.call(document.querySelectorAll('#lib .rcard')); }
+  function cardFor(u) {
+    var list = cards();
+    for (var i = 0; i < list.length; i++) { if (list[i].dataset.u === u) return list[i]; }
+    return null;
+  }
+  function neighbors() {
+    var out = { prev: null, next: null };
+    if (!rec || !rec.u) return out;
+    var list = cards(), i = -1, k;
+    for (k = 0; k < list.length; k++) { if (list[k].dataset.u === rec.u) { i = k; break; } }
+    if (i < 0) return out;
+    for (k = i - 1; k >= 0; k--) { if (list[k].dataset.n === rec.n) { out.prev = list[k]; break; } }
+    for (k = i + 1; k < list.length; k++) { if (list[k].dataset.n === rec.n) { out.next = list[k]; break; } }
+    return out;
+  }
+  function cName(c) {
+    if (!c) return '';
+    var t = c.querySelector('.rtitle');
+    return t ? t.textContent.trim() : '';
+  }
+  function cSub(c) {
+    if (!c) return '';
+    var t = c.querySelector('.rsub');
+    return t ? t.textContent.trim() : '';
+  }
+  function playCard(c) {
+    if (!c) return;
+    var b = c.querySelector('.ap-play');
+    if (b) { try { b.click(); } catch (e) {} }
+  }
+  function goPrev() { var n = neighbors(); if (n.prev) playCard(n.prev); }
+  function goNext() { var n = neighbors(); if (n.next) playCard(n.next); }
 
   function build() {
     mini = el('div', 'qv-mini');
@@ -35,33 +73,53 @@
     mini.innerHTML =
       '<div class="qv-mini-inner">' +
         '<button class="qv-mini-t" type="button" aria-label="فتح المشغّل الكامل">' +
-          '<b class="qv-mini-title"></b><span class="qv-mini-time" dir="ltr"></span>' +
+          '<b class="qv-mini-title"></b><span class="qv-mini-time" dir="ltr">0:00 / 0:00</span>' +
         '</button>' +
         '<input class="qv-mini-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="موضع التشغيل">' +
         '<div class="qv-mini-ctrls">' +
+          '<button class="qv-mini-prev" type="button" aria-label="التلاوة السابقة">' + IC.prev + '</button>' +
           '<button class="qv-mini-p" type="button" aria-label="تشغيل/إيقاف"></button>' +
+          '<button class="qv-mini-next" type="button" aria-label="التلاوة التالية">' + IC.next + '</button>' +
+          '<button class="qv-mini-rep" type="button" aria-label="التكرار">↺</button>' +
           '<button class="qv-mini-rate" type="button" aria-label="سرعة التشغيل">1×</button>' +
-          '<button class="qv-mini-rep" type="button" aria-label="التكرار"></button>' +
           '<button class="qv-mini-exp" type="button" aria-label="تكبير المشغّل" aria-expanded="false">' + IC.up + '</button>' +
           '<button class="qv-mini-x" type="button" aria-label="إغلاق المشغّل">✕</button>' +
         '</div>' +
       '</div>' +
       '<div class="qv-full" role="dialog" aria-label="المشغّل الكامل" aria-hidden="true">' +
-        '<button class="qv-full-close" type="button" aria-label="تصغير المشغّل">✕</button>' +
         '<div class="qv-full-inner">' +
-        '<div class="qv-disc"><div class="qv-disc-ring"></div><div class="qv-disc-label">' +
-          '<span class="qv-disc-1"></span><span class="qv-disc-2"></span><span class="qv-disc-3"></span>' +
-        '</div></div>' +
-        '<div class="qv-full-title"></div>' +
-        '<div class="qv-full-time" dir="ltr">0:00 / 0:00</div>' +
-        '<input class="qv-full-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="موضع التشغيل">' +
-        '<div class="qv-full-ctrls">' +
-          '<button class="qv-fb qv-full-s" type="button" aria-label="رجوع عشر ثوان">−10</button>' +
-          '<button class="qv-fb qv-full-p" type="button" aria-label="تشغيل/إيقاف"></button>' +
-          '<button class="qv-fb qv-full-s2" type="button" aria-label="تقديم عشر ثوان">+10</button>' +
-          '<button class="qv-fb qv-full-rep" type="button" aria-label="التكرار"></button>' +
-          '<button class="qv-fb qv-full-fav" type="button" aria-label="المفضلة">♥</button>' +
-        '</div>' +
+          '<button class="qv-full-close" type="button" aria-label="تصغير المشغّل">✕</button>' +
+          '<div class="qv-full-kicker">المشغّل</div>' +
+          '<div class="qv-disc"><div class="qv-disc-ring"></div><div class="qv-disc-label">' +
+            '<span class="qv-disc-1"></span><span class="qv-disc-2"></span><span class="qv-disc-3"></span>' +
+          '</div></div>' +
+          '<div class="qv-full-title"></div>' +
+          '<div class="qv-full-sub"></div>' +
+          '<div class="qv-full-time" dir="ltr">0:00 / 0:00</div>' +
+          '<input class="qv-full-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="موضع التشغيل">' +
+          '<div class="qv-full-ctrls">' +
+            '<button class="qv-fb qv-full-prev" type="button" aria-label="التلاوة السابقة">' + IC.prev + '</button>' +
+            '<button class="qv-fb qv-full-s" type="button" aria-label="رجوع عشر ثوان">−10</button>' +
+            '<button class="qv-fb qv-full-p" type="button" aria-label="تشغيل/إيقاف"></button>' +
+            '<button class="qv-fb qv-full-s2" type="button" aria-label="تقديم عشر ثوان">+10</button>' +
+            '<button class="qv-fb qv-full-next" type="button" aria-label="التلاوة التالية">' + IC.next + '</button>' +
+          '</div>' +
+          '<div class="qv-full-opts">' +
+            '<button class="qv-chip qv-full-rep" type="button" aria-label="التكرار">↺ بدون تكرار</button>' +
+            '<button class="qv-chip qv-full-rate" type="button" aria-label="سرعة التشغيل">1×</button>' +
+            '<button class="qv-chip qv-full-fav" type="button" aria-label="المفضلة">♥ المفضلة</button>' +
+          '</div>' +
+          '<div class="qv-queue">' +
+            '<div class="qv-queue-row qv-q-next">' +
+              '<span class="qv-q-k">التالي</span>' +
+              '<span class="qv-q-t">—</span>' +
+              '<button class="qv-q-go" type="button">تشغيل</button>' +
+            '</div>' +
+            '<div class="qv-queue-row qv-q-prev">' +
+              '<span class="qv-q-k">السابق</span>' +
+              '<span class="qv-q-t">—</span>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(mini);
@@ -72,20 +130,28 @@
     mini.querySelector('.qv-mini-exp').addEventListener('click', function () { setExpanded(!mini.classList.contains('expanded')); });
     mini.querySelector('.qv-full-close').addEventListener('click', function () { setExpanded(false); });
     mini.querySelector('.qv-mini-t').addEventListener('click', function () { setExpanded(true); });
+    mini.querySelector('.qv-mini-prev').addEventListener('click', goPrev);
+    mini.querySelector('.qv-full-prev').addEventListener('click', goPrev);
+    mini.querySelector('.qv-mini-next').addEventListener('click', goNext);
+    mini.querySelector('.qv-full-next').addEventListener('click', goNext);
+    mini.querySelector('.qv-q-go').addEventListener('click', goNext);
 
-    mini.querySelector('.qv-mini-rate').addEventListener('click', function () {
+    function bumpRate() {
       var i = RATES.indexOf(rate);
       rate = RATES[(i + 1) % RATES.length];
       if (audio) { try { audio.playbackRate = rate; } catch (e) {} }
-      this.textContent = (rate === 1 ? '1' : String(rate)) + '×';
+      var label = (rate === 1 ? '1' : String(rate)) + '×';
+      mini.querySelector('.qv-mini-rate').textContent = label;
+      mini.querySelector('.qv-full-rate').textContent = label;
       try { localStorage.setItem('qv-prem-rate', String(rate)); } catch (e) {}
-    });
+    }
+    mini.querySelector('.qv-mini-rate').addEventListener('click', bumpRate);
+    mini.querySelector('.qv-full-rate').addEventListener('click', bumpRate);
 
     ['.qv-mini-rep', '.qv-full-rep'].forEach(function (sel) {
       mini.querySelector(sel).addEventListener('click', function () {
         var order = ['off', 'one', 'all'];
-        var next = order[(order.indexOf(getRepeat()) + 1) % 3];
-        setRepeat(next);
+        setRepeat(order[(order.indexOf(getRepeat()) + 1) % 3]);
         paintRepeat();
       });
     });
@@ -160,8 +226,24 @@
   function paintRepeat() {
     var m = getRepeat();
     var b1 = mini.querySelector('.qv-mini-rep'), b2 = mini.querySelector('.qv-full-rep');
-    if (b1) { b1.textContent = m === 'one' ? '1' : (m === 'all' ? '∞' : '↺'); b1.classList.toggle('on', m !== 'off'); b1.setAttribute('aria-label', REPEAT_LABEL[m]); b1.title = REPEAT_LABEL[m]; }
-    if (b2) { b2.textContent = m === 'one' ? '1' : (m === 'all' ? '∞' : '↺'); b2.classList.toggle('on', m !== 'off'); b2.setAttribute('aria-label', REPEAT_LABEL[m]); b2.title = REPEAT_LABEL[m]; }
+    if (b1) { b1.textContent = REPEAT_ICON[m]; b1.classList.toggle('on', m !== 'off'); b1.setAttribute('aria-label', REPEAT_LABEL[m]); b1.title = REPEAT_LABEL[m]; }
+    if (b2) { b2.textContent = REPEAT_ICON[m] + ' ' + REPEAT_LABEL[m]; b2.classList.toggle('on', m !== 'off'); b2.setAttribute('aria-label', REPEAT_LABEL[m]); b2.title = REPEAT_LABEL[m]; }
+  }
+
+  function paintQueue() {
+    var n = neighbors();
+    var nextT = mini.querySelector('.qv-q-next .qv-q-t');
+    var prevT = mini.querySelector('.qv-q-prev .qv-q-t');
+    var go = mini.querySelector('.qv-q-go');
+    if (nextT) nextT.textContent = n.next ? cName(n.next) : 'آخر تلاوة للشيخ في القائمة';
+    if (prevT) prevT.textContent = n.prev ? cName(n.prev) : 'أول تلاوة للشيخ في القائمة';
+    if (go) { go.disabled = !n.next; go.setAttribute('aria-label', n.next ? 'تشغيل ' + cName(n.next) : 'لا يوجد تالٍ'); }
+    var mp = mini.querySelector('.qv-mini-prev'), mn = mini.querySelector('.qv-mini-next');
+    var fp = mini.querySelector('.qv-full-prev'), fn = mini.querySelector('.qv-full-next');
+    if (mp) mp.disabled = !n.prev;
+    if (mn) mn.disabled = !n.next;
+    if (fp) fp.disabled = !n.prev;
+    if (fn) fn.disabled = !n.next;
   }
 
   function setExpanded(on) {
@@ -172,6 +254,7 @@
     if (e) e.setAttribute('aria-expanded', on ? 'true' : 'false');
     var f = mini.querySelector('.qv-full');
     if (f) f.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) { paintQueue(); var box = mini.querySelector('.qv-full'); if (box) box.scrollTop = 0; }
     paint();
   }
 
@@ -198,14 +281,22 @@
     if (audio) { try { audio.pause(); } catch (e) {} }
   }
 
+  function fillSeek(input, frac) {
+    if (!input) return;
+    var pct = Math.max(0, Math.min(100, frac * 100));
+    input.style.background = 'linear-gradient(to left, #9fe6c5 0 ' + pct + '%, rgba(255,255,255,.26) ' + pct + '% 100%)';
+  }
+
   function paint() {
     if (!mini || !audio) return;
     var playing = !audio.paused;
-    var p = audio.duration ? (audio.currentTime / audio.duration) * 1000 : 0;
+    var frac = audio.duration ? (audio.currentTime / audio.duration) : 0;
     mini.querySelector('.qv-mini-p').innerHTML = playing ? IC.pause : IC.play;
     mini.querySelector('.qv-full-p').innerHTML = playing ? IC.pause : IC.play;
-    mini.querySelector('.qv-mini-seek').value = String(Math.round(p));
-    mini.querySelector('.qv-full-seek').value = String(Math.round(p));
+    var ms = mini.querySelector('.qv-mini-seek'), fs = mini.querySelector('.qv-full-seek');
+    ms.value = String(Math.round(frac * 1000));
+    fs.value = String(Math.round(frac * 1000));
+    fillSeek(ms, frac); fillSeek(fs, frac);
     var times = t2s(audio.currentTime) + ' / ' + t2s(audio.duration || 0);
     mini.querySelector('.qv-mini-time').textContent = times;
     mini.querySelector('.qv-full-time').textContent = times;
@@ -213,24 +304,24 @@
     var fav = [];
     try { fav = JSON.parse(localStorage.getItem('qv-fav') || '[]'); } catch (e) {}
     var fb = mini.querySelector('.qv-full-fav');
-    if (fb && rec && rec.u) fb.classList.toggle('on', fav.indexOf(rec.u) >= 0);
+    if (fb && rec && rec.u) {
+      var on = fav.indexOf(rec.u) >= 0;
+      fb.classList.toggle('on', on);
+      fb.textContent = on ? '♥ في المفضلة' : '♥ المفضلة';
+    }
   }
 
   function bind(au) {
     if (audio === au) return;
     if (audio) {
-      audio.removeEventListener('timeupdate', paint);
-      audio.removeEventListener('loadedmetadata', paint);
-      audio.removeEventListener('play', paint);
-      audio.removeEventListener('pause', paint);
-      audio.removeEventListener('ended', paint);
+      ['timeupdate', 'loadedmetadata', 'play', 'pause', 'ended'].forEach(function (ev) {
+        audio.removeEventListener(ev, paint);
+      });
     }
     audio = au;
-    audio.addEventListener('timeupdate', paint);
-    audio.addEventListener('loadedmetadata', paint);
-    audio.addEventListener('play', paint);
-    audio.addEventListener('pause', paint);
-    audio.addEventListener('ended', paint);
+    ['timeupdate', 'loadedmetadata', 'play', 'pause', 'ended'].forEach(function (ev) {
+      audio.addEventListener(ev, paint);
+    });
   }
 
   function show(au, r) {
@@ -238,10 +329,14 @@
     bind(au);
     rec = r || {};
     var surah = rec.name || (rec.s ? 'سورة ' + rec.s : '');
-    mini.querySelector('.qv-mini-title').textContent = surah;
-    mini.querySelector('.qv-full-title').textContent = (rec.n ? rec.n + ' — ' : '') + surah;
+    var card = rec.u ? cardFor(rec.u) : null;
+    var reciter = (card && card.dataset.n) || rec.n || '';
+    mini.querySelector('.qv-mini-title').textContent = (reciter ? reciter + ' · ' : '') + surah;
+    mini.querySelector('.qv-full-title').textContent = surah;
+    var sub = mini.querySelector('.qv-full-sub');
+    if (sub) sub.textContent = cSub(card) || reciter;
     var d1 = mini.querySelector('.qv-disc-1'), d2 = mini.querySelector('.qv-disc-2'), d3 = mini.querySelector('.qv-disc-3');
-    if (d1) d1.textContent = rec.n || 'تلاوة';
+    if (d1) d1.textContent = reciter || 'تلاوة';
     if (d2) d2.textContent = surah || '';
     if (d3) d3.textContent = 'Tartil';
     var lab = mini.querySelector('.qv-disc-label');
@@ -256,8 +351,11 @@
     try { saved = parseFloat(localStorage.getItem('qv-prem-rate') || '1') || 1; } catch (e) {}
     rate = RATES.indexOf(saved) >= 0 ? saved : 1;
     try { audio.playbackRate = rate; } catch (e) {}
-    mini.querySelector('.qv-mini-rate').textContent = (rate === 1 ? '1' : String(rate)) + '×';
+    var label = (rate === 1 ? '1' : String(rate)) + '×';
+    mini.querySelector('.qv-mini-rate').textContent = label;
+    mini.querySelector('.qv-full-rate').textContent = label;
     paintRepeat();
+    paintQueue();
     paint();
   }
 
@@ -267,5 +365,13 @@
     show(d.audio, d.rec || {});
   });
   document.addEventListener('qv-repeat-change', paintRepeat);
-  setInterval(function () { if (mini && mini.classList.contains('on')) paint(); }, 500);
+  document.addEventListener('qv-fav-change', paint);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mini && mini.classList.contains('expanded')) setExpanded(false);
+  });
+  setInterval(function () {
+    if (!mini || !mini.classList.contains('on')) return;
+    paint();
+    if (mini.classList.contains('expanded')) paintQueue();
+  }, 500);
 })();
