@@ -291,7 +291,7 @@
 
   function paintSheet() {
     var sub = mini.querySelector('.qv-sheet-sub');
-    if (sub) sub.textContent = mini.querySelector('.qv-full-title').textContent;
+    if (sub) sub.textContent = mini.querySelector('.qv-bar-title').textContent;
     var fav = readFav();
     var on = rec && rec.u && fav.indexOf(rec.u) >= 0;
     setRowSub('fav', on ? 'التلاوة محفوظة — اضغط للإزالة' : 'حفظ التلاوة الحالية في المفضلة');
@@ -382,7 +382,7 @@
     if (!latin || !chips) return;
     function apply(meta) {
       var row = meta && s ? meta[String(s)] : null;
-      latin.textContent = row && row[0] ? row[0] : (mini.querySelector('.qv-full-title').textContent || '');
+      latin.textContent = row && row[0] ? row[0] : (mini.querySelector('.qv-bar-title').textContent || '');
       chips.innerHTML = '';
       if (!row) return;
       if (row[2]) {
@@ -399,7 +399,7 @@
       }
     }
     if (metaCache) apply(metaCache);
-    else { latin.textContent = mini.querySelector('.qv-full-title').textContent || ''; loadMeta(apply); }
+    else { latin.textContent = mini.querySelector('.qv-bar-title').textContent || ''; loadMeta(apply); }
   }
 
   function togglePlay() {
@@ -497,7 +497,6 @@
     if (card) { cards().forEach(function (c) { if (c.dataset.n === card.dataset.n) count++; }); }
 
     mini.querySelector('.qv-mini-title').textContent = (reciter ? reciter + ' · ' : '') + surah;
-    mini.querySelector('.qv-full-title').textContent = surah;
     mini.querySelector('.qv-bar-title').textContent = surah;
     var hw = mini.querySelector('.qv-head-riw');
     if (hw) hw.textContent = rw ? 'برواية ' + rw : (reciter || 'المشغّل');
