@@ -1124,3 +1124,21 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-full > .qv-hero { width: 480px; }
   .qv-full > .qv-head { max-width: 1192px; }
 }
+
+/* سطح المكتب: شريط تشغيل بعرض كامل أسفل القرص والبطاقات = استخدام أفضل للشاشة */
+@media (min-width: 900px) {
+  .qv-mini.expanded .qv-full {
+    grid-template-columns: 440px minmax(0, 540px);
+    grid-template-areas: "head head" "hero info" "hero next" "bar bar";
+    grid-template-rows: auto auto auto auto;
+    column-gap: 52px;
+    row-gap: 22px;
+  }
+  .qv-full > .qv-bar { grid-area: bar; width: 100%; max-width: 1032px; justify-self: center; }
+  .qv-full > .qv-bar .qv-bar-ctrls { justify-content: center; gap: 26px; }
+  .qv-full > .qv-bar .qv-bar-top { max-width: 100%; }
+}
+@media (min-width: 1500px) {
+  .qv-mini.expanded .qv-full { grid-template-columns: 480px minmax(0, 640px); column-gap: 72px; }
+  .qv-full > .qv-bar { max-width: 1192px; }
+}
