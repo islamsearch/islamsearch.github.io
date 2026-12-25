@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://tartil-quran.github.io/sitemap.xml

@@ -41,6 +41,17 @@
 
   var st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 };
   var flat = [], surahNames = [];
+  var _init = window.QV_INIT || {};
+  var LOCK = {}, DEF = {};
+  ['reciter', 'riwayah', 'kind', 'surah', 'juz'].forEach(function (k) {
+    var v = _init[k];
+    if (v !== undefined && v !== null && v !== '') { st[k] = v; LOCK[k] = 1; DEF[k] = v; }
+  });
+  function resetAll() {
+    st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 };
+    for (var k in DEF) st[k] = DEF[k];
+    sync(); render();
+  }
   var sp = new URL(location.href).searchParams;
   ['reciter', 'riwayah', 'kind'].forEach(function (k) {
     var v = sp.get(k);
@@ -50,6 +61,7 @@
   if (sp.get('juz')) st.juz = +sp.get('juz');
   if (sp.get('surah')) st.surah = +sp.get('surah');
   if (sp.get('np')) st.np = +sp.get('np') || 1;
+  for (var lk in DEF) st[lk] = DEF[lk];
 
   function sync() {
     try {
@@ -477,12 +489,16 @@
      ['kind', 'نوع التلاوة', 'كل الأنواع'], ['juz', 'الجزء', 'كل الأجزاء'],
      ['surah', 'السورة', 'كل السور']].forEach(function (f) {
       var picked = st[f[0]];
-      var row = el('button', 'frow' + (picked ? ' on' : ''));
-      row.type = 'button';
+      var locked = !!LOCK[f[0]];
+      var row = el(locked ? 'div' : 'button', 'frow' + (picked ? ' on' : '') + (locked ? ' locked' : ''));
+      if (!locked) row.type = 'button';
+      else { row.setAttribute('aria-disabled', 'true'); row.setAttribute('title', 'الحقل ده ثابت في الصفحة دي'); }
       row.appendChild(el('span', 'frow-l', f[1]));
       row.appendChild(el('span', 'frow-v' + (picked ? ' on' : ''), picked ? label(f[0], picked) : f[2]));
       row.appendChild(el('span', 'frow-c', window.QV_LIB_READY ? fmt(valuesOf(f[0]).items.length) : '…'));
-      if (picked) {
+      if (locked) {
+        row.appendChild(el('span', 'frow-lock', 'مقفول'));
+      } else if (picked) {
         var x = el('span', 'frow-x', '×');
         x.setAttribute('role', 'button');
         x.setAttribute('tabindex', '0');
@@ -493,15 +509,16 @@
       } else {
         row.appendChild(el('span', 'frow-a', '‹'));
       }
-      row.addEventListener('click', function () { openSheet(f[0], f[1], valuesOf(f[0])); });
+      if (!locked) row.addEventListener('click', function () { openSheet(f[0], f[1], valuesOf(f[0])); });
       fc.appendChild(row);
     });
     host.appendChild(fc);
-    if (st.reciter || st.surah) {
+    if (Object.keys(LOCK).length || st.reciter || st.surah) {
       var cta = el('button', 'fcard-cta', 'اعرض التلاوات');
       cta.type = 'button';
       cta.addEventListener('click', function () {
-        var r = host.querySelector('.rlist') || host.querySelector('.status');
+        closeSheet();
+        var r = host.querySelector('.status') || host.querySelector('.rlist');
         if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       host.appendChild(cta);
@@ -516,7 +533,7 @@
     if (parts.length) {
       var clr = el('button', 'status-clear', 'امسح الكل');
       clr.type = 'button';
-      clr.addEventListener('click', function () { st = { reciter: null, riwayah: null, kind: null, juz: null, surah: null, np: 1 }; sync(); render(); });
+      clr.addEventListener('click', resetAll);
       stline.appendChild(clr);
     }
     host.appendChild(stline);

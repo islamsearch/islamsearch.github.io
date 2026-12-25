@@ -789,6 +789,10 @@ body.qv-drawer-lock{overflow:auto}
 .frow-x{flex:0 0 26px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;
  border:1px solid rgba(201,162,74,.4);border-radius:50%;color:var(--gold-soft);font-size:1rem;line-height:1;cursor:pointer}
 .frow-x:hover{background:rgba(201,162,74,.16)}
+.frow.locked{cursor:default;background:rgba(201,162,74,.05)}
+.frow.locked:hover{background:rgba(201,162,74,.05)}
+.frow.locked:active{background:rgba(201,162,74,.05)}
+.frow-lock{flex:0 0 auto;font-size:.68rem;color:var(--muted);border:1px solid rgba(201,162,74,.28);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .fcard-cta{display:block;width:100%;margin:0 0 16px;padding:14px 16px;border-radius:12px;border:0;cursor:pointer;
  background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#FFFDF7;font-family:inherit;font-size:1rem;font-weight:700}
 .fcard-cta:hover{filter:brightness(1.06)}
