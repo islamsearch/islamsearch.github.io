@@ -161,10 +161,16 @@
     top.appendChild(cur); top.appendChild(bar); top.appendChild(dur);
 
     var btns = el('div', 'ap-btns');
-    var pb = el('button', 'ap-btn ap-play', '▶'); pb.type = 'button'; pb.setAttribute('aria-label', 'تشغيل');
+    var IC = {
+      play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg>',
+      sound: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 8.5a4.5 4.5 0 0 1 0 7"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>'
+    };
+    var pb = el('button', 'ap-btn ap-play'); pb.type = 'button'; pb.innerHTML = IC.play; pb.setAttribute('aria-label', 'تشغيل');
     var b10 = el('button', 'ap-btn', '−١٠'); b10.type = 'button'; b10.setAttribute('aria-label', 'رجوع عشر ثوانٍ');
     var f10 = el('button', 'ap-btn', '+١٠'); f10.type = 'button'; f10.setAttribute('aria-label', 'تقديم عشر ثوانٍ');
-    var mb = el('button', 'ap-btn ap-mute', '🔊'); mb.type = 'button'; mb.setAttribute('aria-label', 'كتم الصوت');
+    var mb = el('button', 'ap-btn ap-mute'); mb.type = 'button'; mb.innerHTML = IC.sound; mb.setAttribute('aria-label', 'كتم الصوت');
     var vs = document.createElement('input');
     vs.type = 'range'; vs.min = '0'; vs.max = '1'; vs.step = '0.05'; vs.value = String(vol);
     vs.className = 'ap-vol'; vs.setAttribute('aria-label', 'مستوى الصوت');
@@ -195,7 +201,7 @@
       cur.textContent = t2s(au.currentTime || 0);
     }
     function setPlaying(on) {
-      pb.textContent = on ? '❚❚' : '▶';
+      pb.innerHTML = on ? IC.pause : IC.play;
       pb.setAttribute('aria-label', on ? 'إيقاف مؤقت' : 'تشغيل');
       c.classList.toggle('playing', on);
     }
@@ -217,7 +223,7 @@
       paint();
     }
     function paintVol() {
-      mb.textContent = (muted || vol === 0) ? '🔇' : (vol < 0.5 ? '🔉' : '🔊');
+      mb.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound;
       mb.setAttribute('aria-label', (muted || vol === 0) ? 'تشغيل الصوت' : 'كتم الصوت');
       vs.value = String(muted ? 0 : vol);
       vs.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%');
@@ -230,7 +236,7 @@
       if (muted || vol === 0) { muted = false; if (vol === 0) vol = 0.6; } else { muted = true; }
       [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
       [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
-        b.textContent = muted ? '🔇' : '🔊';
+        b.innerHTML = muted ? IC.mute : IC.sound;
         b.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
       });
       [].forEach.call(document.querySelectorAll('.ap-vol'), function (v) { v.value = String(muted ? 0 : vol); v.style.setProperty('--v', ((muted ? 0 : vol) * 100) + '%'); });
@@ -241,7 +247,7 @@
       vs.style.setProperty('--v', (vol * 100) + '%');
       [].forEach.call(document.querySelectorAll('.qv-audio audio'), applyVol);
       [].forEach.call(document.querySelectorAll('.ap-mute'), function (b) {
-        b.textContent = (muted || vol === 0) ? '🔇' : (vol < 0.5 ? '🔉' : '🔊');
+        b.innerHTML = (muted || vol === 0) ? IC.mute : IC.sound;
       });
     });
 
