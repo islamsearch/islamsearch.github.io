@@ -864,3 +864,7 @@ body.qv-drawer-lock{overflow:auto}
 .qv-rcfilter-go{display:block;text-align:center;margin-top:.7rem}
 /* إخفاء نتائج البحث (hidden مش بيشتغل مع display المضبوط في الـtiles) */
 .qv-hide{display:none!important}
+/* تباعد كارت الفلتر الموحّد */
+.qv-rcfilter .frow+.frow{margin-top:.45rem}
+.qv-rcfilter .qv-rcfilter-go{margin-top:1rem}
+.qv-rcfilter .fcard-h{margin-bottom:.7rem}
