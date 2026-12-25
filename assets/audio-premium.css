@@ -1217,3 +1217,6 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-iv { font-size: 15px; }
   .qv-irow { padding: 9px 12px; border-radius: 12px; }
 }
+
+/* الموبايل: بطاقة السورة زي ما اتوافق عليها (من غير صفوف إضافية) */
+@media (max-width: 640px) { .qv-info-rows { display: none !important; } }
