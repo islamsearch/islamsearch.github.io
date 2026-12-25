@@ -1043,3 +1043,6 @@ body.qv-has-mini { padding-bottom: 120px; }
   .qv-head { width: min(520px, 100%); margin-inline: auto; }
 }
 @media (max-width: 899px) { .qv-full { justify-content: flex-start; } }
+/* ترتيب أزرار الشريط: السابق على يمين التشغيل، التالي على يساره (RTL) */
+.qv-mini .qv-mini-ctrls > .qv-mini-prev { order: 3 !important; }
+.qv-mini .qv-mini-ctrls > .qv-mini-next { order: 1 !important; }
