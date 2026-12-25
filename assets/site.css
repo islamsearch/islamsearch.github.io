@@ -584,7 +584,7 @@ a{color:var(--gold)}a:hover{color:var(--gold-soft)}
 }
 [data-mode="light"]{
   --bg:#FAF7F0; --surface:#FFFFFF; --text:#1A1A1A; --muted:#5C5648;
-  --gold:#A8842F; --gold-soft:#8A6A1F; --gold-2:#8A6A1F; --on-gold:#FFFDF7;
+  --gold:#8A6A1F; --gold-soft:#7A5E1B; --gold-2:#7A5E1B; --on-gold:#FFFDF7;
   --shadow-ink:rgba(60,48,20,.35); --overlay:rgba(40,34,20,.45); --header-bg:rgba(250,247,240,.94);
   --hover-veil:rgba(0,0,0,.05)
 }
