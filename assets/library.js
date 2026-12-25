@@ -63,7 +63,10 @@
   }
   function match(x, skip) {
     if (skip !== 'reciter' && st.reciter && x.n !== st.reciter) return false;
-    if (skip !== 'riwayah' && st.riwayah && x.rw !== st.riwayah) return false;
+    if (skip !== 'riwayah' && st.riwayah) {
+      if (st.riwayah === '—') { if (x.rw) return false; }
+      else if (x.rw !== st.riwayah) return false;
+    }
     if (skip !== 'kind' && st.kind && x.k !== st.kind) return false;
     if (skip !== 'juz' && st.juz && x.j.indexOf(st.juz) < 0) return false;
     if (skip !== 'surah' && st.surah && x.s !== st.surah) return false;
@@ -75,7 +78,8 @@
     rows.forEach(function (x) {
       var v = x[field];
       if (field === 'j') { (v || []).forEach(function (j) { m[j] = (m[j] || 0) + 1; }); return; }
-      if (v === '' || v == null) return;
+      if (v == null) return;
+      if (v === '') { if (field === 'rw') m['—'] = (m['—'] || 0) + 1; return; }
       m[v] = (m[v] || 0) + 1;
     });
     return m;
@@ -243,7 +247,7 @@
     dl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
     head.appendChild(dl);
     body.appendChild(head);
-    body.appendChild(el('p', 'rsub', x.n + ' · ' + (x.rw || '—') + ' · ' + (x.k || '—') + ' · الجزء ' + fmt((x.j || [0])[0])));
+    body.appendChild(el('p', 'rsub', x.n + ' · ' + (x.rw || 'غير مصنف') + ' · ' + (x.k || '—') + ' · الجزء ' + fmt((x.j || [0])[0])));
     c.appendChild(body);
 
     var side = el('div', 'rside');

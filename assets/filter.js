@@ -77,7 +77,8 @@
   function pool() {
     var q = data.quran;
     return q.reciters.filter(function (r) {
-      if (st.riwayah && (r.rr || [r.r]).indexOf(st.riwayah) < 0) return false;
+      if (st.riwayah === '—') { if (!(r.nn > 0)) return false; }
+      else if (st.riwayah && (r.rr || [r.r]).indexOf(st.riwayah) < 0) return false;
       if (st.kind && (r.k || []).indexOf(st.kind) < 0) return false;
       if (st.surah && !r.s[st.surah]) return false;
       if (st.juz && !r.j[st.juz]) return false;
