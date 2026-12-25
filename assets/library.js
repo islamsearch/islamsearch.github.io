@@ -226,7 +226,7 @@
 
   function card(x) {
     var c = el('article', 'rcard');
-    c.dataset.u = x.u; c.dataset.n = x.n; c.dataset.s = x.s;
+    c.dataset.u = x.u; c.dataset.n = x.n; c.dataset.s = x.s; c.dataset.rw = x.rw || '';
     var body = el('div', 'rbody');
     var head = el('div', 'rhead');
     head.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));

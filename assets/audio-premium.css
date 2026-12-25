@@ -820,142 +820,179 @@ body.qv-has-mini { padding-bottom: 120px; }
 /* ---------- المشغّل الكامل ---------- */
 .qv-full { display: none; }
 .qv-mini.expanded {
-  inset: 0; padding: 0; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; max-width: none;
+  inset: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; max-width: none;
 }
 .qv-mini.expanded .qv-mini-inner { display: none; }
 .qv-mini.expanded .qv-full { display: flex; }
+
 .qv-full {
-  position: fixed; inset: 0; z-index: 95; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
-  background: var(--bg); animation: qvRise .24s ease both; overflow-y: auto; overscroll-behavior: contain;
+  position: fixed; inset: 0; z-index: 95; flex-direction: column; align-items: stretch;
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain; color: #fff;
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(201,162,74,.18), transparent 62%),
+    linear-gradient(180deg, #10603f 0%, #0a3527 58%, #06211a 100%);
+  animation: qvRise .24s ease both;
 }
+.qv-full::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M36 8l8 20 20 8-20 8-8 20-8-20-20-8 20-8z'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+.qv-full > * { position: relative; z-index: 1; }
 @keyframes qvRise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-.qv-full-inner {
-  width: min(430px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px;
-  padding: 16px 16px 18px; border-radius: 24px; color: #fff;
-  background: linear-gradient(180deg, #146b4c, #0a3527);
-  border: 1px solid rgba(201,162,74,.26); box-shadow: 0 18px 50px rgba(6,30,22,.34);
-  position: relative;
+/* الهيدر */
+.qv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.qv-head-btn {
+  width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; cursor: pointer; padding: 0;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.qv-full-close {
-  position: absolute; top: 10px; inset-inline-start: 10px; width: 38px; height: 38px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.10); color: #fff;
-  font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+.qv-head-pill {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 12px; border-radius: 15px; background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.16);
 }
-.qv-full-kicker {
-  font-size: 11px; letter-spacing: .18em; color: rgba(244,238,218,.62); text-transform: uppercase;
-  margin-top: 2px;
-}
+.qv-head-pill b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; max-width: 100%; }
+.qv-head-pill span { font-size: 11px; color: rgba(255,255,255,.74); }
 
-/* القرص */
+/* القرص والحلقة */
+.qv-hero { position: relative; width: min(268px, 74vw); aspect-ratio: 1 / 1; margin: 8px auto 0;
+  touch-action: none; cursor: grab; }
+.qv-hero:active { cursor: grabbing; }
+.qv-ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.qv-ring-track { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 2; }
+.qv-ring-fill { fill: none; stroke: #d8b45c; stroke-width: 2.8; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 50% 50%; }
+.qv-ring-knob { fill: #f7f0da; stroke: #d8b45c; stroke-width: 2.2; }
 .qv-disc {
-  position: relative; width: min(212px, 60vw); aspect-ratio: 1 / 1; border-radius: 50%;
-  display: grid; place-items: center; margin-top: 4px;
+  position: absolute; inset: 10%; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
   background:
-    radial-gradient(circle at 50% 50%, #0b2419 0 29%, rgba(201,162,74,.35) 29% 29.8%, #0d2b20 30% 33%, #081a12 33% 100%);
+    radial-gradient(circle at 50% 50%, #0a2419 0 26%, rgba(201,162,74,.32) 26% 27%, #0d2b20 27% 30%, #07190f 30% 100%);
   box-shadow: 0 16px 40px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.05);
   animation: qvSpin 9s linear infinite; animation-play-state: paused;
-  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
 }
-.qv-disc:active { cursor: grabbing; }
 .qv-mini.playing .qv-disc { animation-play-state: running; }
 .qv-mini.dragging .qv-disc { animation-play-state: paused; }
 @keyframes qvSpin { to { transform: rotate(360deg); } }
-.qv-disc-ring { position: absolute; inset: 8%; border-radius: 50%; border: 1px dashed rgba(201,162,74,.28); }
+.qv-disc-ring { position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(201,162,74,.26); }
 .qv-disc-label {
   position: relative; width: 62%; height: 62%; border-radius: 50%; display: flex;
   flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center;
   padding: 10px; overflow: hidden;
-  background: radial-gradient(circle at 50% 36%, #1d7d58, #0a3b2a 76%);
-  border: 1px solid rgba(201,162,74,.38);
+  background: radial-gradient(circle at 50% 34%, #1d7d58, #0a3b2a 78%);
+  border: 1px solid rgba(201,162,74,.4);
 }
 .qv-disc-label.has-photo { background-size: cover; background-position: center; }
 .qv-disc-label.has-photo span { display: none; }
-.qv-disc-1 { font-size: 14px; font-weight: 800; color: #f6f0dc; line-height: 1.35; max-width: 100%; }
+.qv-disc-1 { font-size: 15px; font-weight: 800; color: #f7f0da; line-height: 1.4; max-width: 100%; }
 .qv-disc-2 { font-size: 11px; color: #e3d9ba; max-width: 100%; }
-.qv-disc-3 { font-size: 8px; letter-spacing: .24em; color: rgba(246,240,220,.55); text-transform: uppercase; }
+.qv-disc-3 { font-size: 8px; letter-spacing: .24em; color: rgba(247,240,218,.55); text-transform: uppercase; }
 
-/* بيانات التلاوة */
-.qv-full-title { font-size: 17px; font-weight: 800; color: #fff; text-align: center; line-height: 1.4; }
-.qv-full-sub { font-size: 12px; color: rgba(255,255,255,.76); text-align: center; line-height: 1.6; }
-.qv-full-time {
-  font-size: 13px; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; direction: ltr;
-  letter-spacing: .3px;
+/* بطاقة السورة */
+.qv-info {
+  width: min(420px, 100%); margin: 14px auto 0; padding: 11px 14px 12px; border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--qv-line, #e4e7e5); color: var(--text); text-align: center;
+  box-shadow: 0 10px 26px rgba(0,0,0,.18);
 }
-.qv-mini.dragging .qv-full-time { color: #f2dda8; font-weight: 800; }
+.qv-info-latin { font-size: 15px; font-weight: 800; letter-spacing: .01em; }
+.qv-info-chips { display: flex; justify-content: center; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+.qv-chip2 {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  background: rgba(39,134,94,.10); color: #126747; border: 1px solid rgba(39,134,94,.18);
+  font-size: 11.5px; font-weight: 700;
+}
+[data-mode="dark"] .qv-chip2 { background: rgba(201,162,74,.12); color: #e6cf95; border-color: rgba(201,162,74,.26); }
 
-/* أزرار التحكم */
-.qv-full-ctrls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; }
-.qv-fb {
-  width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.26);
-  background: rgba(255,255,255,.10); color: #fff; font: inherit; font-size: 12px; font-weight: 800;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
-  transition: background .15s ease;
+/* شريط التشغيل */
+.qv-bar {
+  width: min(420px, 100%); margin: 12px auto 0; padding: 12px 14px 14px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--qv-line, #e4e7e5); color: var(--text);
+  box-shadow: 0 12px 32px rgba(0,0,0,.22);
 }
-.qv-fb:hover { background: rgba(255,255,255,.2); }
-.qv-fb:disabled { opacity: .32; cursor: default; }
-.qv-fb.qv-full-p {
-  width: 58px; height: 58px; border: 0; background: #fff; color: #0d5c41;
-  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+.qv-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qv-bar-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qv-bar-state {
+  flex: 0 0 auto; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: #126747; color: #fff;
 }
-.qv-fb.on { background: rgba(255,255,255,.92); color: #0d5c41; border-color: transparent; }
+.qv-bar-state.off { background: rgba(39,134,94,.12); color: #126747; }
+.qv-bar-times { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.qv-t { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; flex: 0 0 auto; }
+.qv-full-seek { flex: 1 1 auto; }
+.qv-bar-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; }
+.qv-cbtn {
+  width: 42px; height: 42px; border-radius: 50%; padding: 0; cursor: pointer; flex: 0 0 auto;
+  border: 1px solid var(--qv-line, #e4e7e5); background: var(--bg); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.qv-cbtn.on { background: rgba(39,134,94,.14); color: #126747; border-color: #27865e; }
+.qv-cbtn:disabled { opacity: .35; cursor: default; }
+.qv-cbtn.qv-big {
+  width: 56px; height: 56px; border: 0; color: #2a1e06;
+  background: linear-gradient(180deg, #dcb863, #b8923c); box-shadow: 0 8px 20px rgba(184,146,60,.38);
+}
 
-/* صف الخيارات: تكرار / سرعة / مفضلة */
-.qv-full-opts { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.qv-chip {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.08); color: #fff;
-  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+/* التالي */
+.qv-nextrow {
+  width: min(420px, 100%); margin: 10px auto 0; display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 16px; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14); min-width: 0;
 }
-.qv-chip.on { background: rgba(255,255,255,.92); color: #0d5c41; border-color: transparent; }
-
-/* التالي / السابق */
-.qv-queue { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
-.qv-queue-row {
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px;
-  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); min-width: 0;
-}
-.qv-queue-row.qv-q-prev { background: rgba(255,255,255,.04); }
-.qv-q-k { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: rgba(255,255,255,.62);
-  flex: 0 0 auto; }
-.qv-q-t { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden;
+.qv-q-k { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgba(255,255,255,.66); flex: 0 0 auto; }
+.qv-q-t { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; text-align: start; }
-.qv-q-sub { font-size: 11px; color: rgba(255,255,255,.62); flex: 0 0 auto; }
 .qv-q-go {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
-  border-radius: 999px; border: 0; background: #fff; color: #0d5c41; font: inherit; font-size: 12px;
+  border-radius: 999px; border: 0; background: #f7f0da; color: #0d5c41; font: inherit; font-size: 12px;
   font-weight: 800; cursor: pointer;
 }
 .qv-q-go:disabled { display: none; }
-.qv-queue-empty { font-size: 12px; color: rgba(255,255,255,.6); text-align: center; padding: 6px 0; }
+
+/* لوحة الإعدادات */
+.qv-sheet { position: absolute; inset: 0; z-index: 3; display: none; }
+.qv-sheet.open { display: block; }
+.qv-sheet-bd { position: absolute; inset: 0; background: rgba(3,18,13,.55); }
+.qv-sheet-panel {
+  position: absolute; inset-inline: 0; bottom: 0; max-height: 84%; overflow-y: auto;
+  background: var(--bg); color: var(--text); border-radius: 22px 22px 0 0;
+  padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+  animation: qvSheet .22s ease both; box-shadow: 0 -14px 40px rgba(0,0,0,.3);
+}
+@keyframes qvSheet { from { transform: translateY(26px); opacity: .5; } to { transform: none; opacity: 1; } }
+.qv-sheet-h { text-align: center; margin-bottom: 12px; }
+.qv-sheet-h b { display: block; font-size: 15px; font-weight: 800; }
+.qv-sheet-h span { font-size: 11.5px; color: var(--muted); }
+.qv-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--qv-line, #e4e7e5); background: var(--surface);
+  color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.qv-row-ic {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; display: inline-flex;
+  align-items: center; justify-content: center; background: rgba(39,134,94,.12); color: #126747;
+}
+.qv-row-b { flex: 1 1 auto; min-width: 0; }
+.qv-row-b b { display: block; font-size: 13px; font-weight: 800; }
+.qv-row-b span { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.qv-row-chev { flex: 0 0 auto; color: var(--muted); display: inline-flex; }
 
 @media (min-width: 900px) {
-  .qv-full-inner { width: min(460px, 100%); gap: 14px; }
-  .qv-disc { width: 224px; }
+  .qv-hero { width: 288px; }
+  .qv-info, .qv-bar, .qv-nextrow { width: min(460px, 100%); }
 }
 
-/* ---------- الموبايل ---------- */
 @media (max-width: 640px) {
-  .qv-mini { inset-inline: 8px; bottom: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-radius: 16px; }
-  .qv-mini-inner { grid-template-columns: minmax(0,1fr); grid-template-areas: "head" "seek" "ctrls"; gap: 8px; }
-  .qv-mini-t { align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
-  .qv-mini-title { font-size: 13.5px; }
-  .qv-mini-time { font-size: 11.5px; }
-  .qv-mini-ctrls { justify-content: center; gap: 7px; }
-  .qv-mini-ctrls > button { width: 38px; height: 38px; min-width: 38px; }
-  .qv-mini-ctrls .qv-mini-p { width: 48px; height: 48px; min-width: 48px; }
-  .qv-mini-ctrls .qv-mini-rate { display: none; }
-  .qv-full { padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); justify-content: flex-start; }
-  .qv-full-inner { width: 100%; gap: 10px; padding: 14px 12px 16px; border-radius: 20px; margin-top: 6px; }
-  .qv-disc { width: min(190px, 54vw); }
-  .qv-full-title { font-size: 16px; }
-  .qv-fb { width: 40px; height: 40px; }
-  .qv-fb.qv-full-p { width: 54px; height: 54px; }
+  .qv-full { padding: 8px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .qv-hero { width: min(232px, 66vw); margin-top: 6px; }
+  .qv-info { margin-top: 12px; }
+  .qv-cbtn { width: 40px; height: 40px; }
+  .qv-cbtn.qv-big { width: 52px; height: 52px; }
+  .qv-bar-ctrls { gap: 4px; }
 }
 @media (max-width: 380px) {
-  .qv-mini-ctrls { gap: 5px; }
-  .qv-mini-ctrls > button { width: 36px; height: 36px; min-width: 36px; }
-  .qv-mini-ctrls .qv-mini-p { width: 46px; height: 46px; min-width: 46px; }
-  .qv-disc { width: min(168px, 50vw); }
+  .qv-hero { width: min(208px, 60vw); }
+  .qv-cbtn { width: 38px; height: 38px; }
+  .qv-cbtn.qv-big { width: 50px; height: 50px; }
 }
