@@ -48,6 +48,7 @@
       '</div>' +
       '<div class="qv-full" role="dialog" aria-label="المشغّل الكامل" aria-hidden="true">' +
         '<button class="qv-full-close" type="button" aria-label="تصغير المشغّل">✕</button>' +
+        '<div class="qv-full-inner">' +
         '<div class="qv-disc"><div class="qv-disc-ring"></div><div class="qv-disc-label">' +
           '<span class="qv-disc-1"></span><span class="qv-disc-2"></span><span class="qv-disc-3"></span>' +
         '</div></div>' +
@@ -60,6 +61,7 @@
           '<button class="qv-fb qv-full-s2" type="button" aria-label="تقديم عشر ثوان">+10</button>' +
           '<button class="qv-fb qv-full-rep" type="button" aria-label="التكرار"></button>' +
           '<button class="qv-fb qv-full-fav" type="button" aria-label="المفضلة">♥</button>' +
+        '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(mini);
