@@ -27,14 +27,19 @@ if [ "$RC" -ne 0 ]; then
   exit "$RC"
 fi
 
-APK="$(find . -name '*.apk' -size +100k | head -1)"
+APK="$(find . -name 'app-release-signed.apk' | head -1)"
+if [ -z "$APK" ]; then
+  APK="$(find . -name '*.apk' -size +100k | head -1)"
+fi
 if [ -z "$APK" ]; then
   echo "no apk produced"
   exit 1
 fi
 mkdir -p out
 cp "$APK" out/tartil.apk
+# نشيل أي APK غير موقّع عشان الـrelease مايبقاش فيه ملفات ملخبطة
+find . -name '*.apk' ! -path './out/*' -delete
+echo "== kept =="
+find . -name '*.apk' -exec ls -l {} \;
 echo "== final =="
 ls -l out/tartil.apk
-
-# trigger: 2026-12-25T06:42:06Z
