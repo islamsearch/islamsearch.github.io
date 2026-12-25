@@ -848,3 +848,17 @@ body.qv-drawer-lock{overflow:auto}
 .qv-dnav-h{display:block;padding:.2rem .75rem .35rem;font-size:.78rem;font-weight:700;color:var(--gold-soft);opacity:.85}
 .qv-dnav-browse a{display:flex;justify-content:space-between;align-items:center}
 .qv-dnav-c{font-size:.78rem;color:var(--gold-soft);opacity:.85}
+/* بحث صفحة القراء + فلتر صفحة الشيخ */
+.qv-rsearch{position:relative;margin:.2rem 0 .6rem}
+.qv-rsearch input{width:100%;box-sizing:border-box;padding:.85rem 1rem;border-radius:10px;border:1px solid rgba(201,162,74,.25);
+ background:var(--surface);color:var(--text);font:inherit;font-size:1rem}
+.qv-rsearch input::placeholder{color:var(--muted)}
+.qv-rsearch input:focus{outline:2px solid rgba(201,162,74,.45);outline-offset:1px}
+.qv-rsearch-note{color:var(--muted);font-size:.9rem;margin:.2rem 0 0}
+.qv-rcfilter{margin:0 0 1.2rem}
+.qv-rcfilter .frow{align-items:center}
+.frow-sel{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font:inherit;font-weight:600;
+ padding:.35rem .2rem;text-align:right;direction:rtl}
+.frow-sel:focus{outline:2px solid rgba(201,162,74,.4);border-radius:6px}
+.frow-sel option{background:var(--surface);color:var(--text)}
+.qv-rcfilter-go{display:block;text-align:center;margin-top:.7rem}
