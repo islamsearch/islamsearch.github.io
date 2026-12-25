@@ -8,7 +8,7 @@
 
   function paint() {
     var urls = window.QV_FAV.read().slice().reverse();
-    window.QV_FAV.load().then(function (d) {
+    (window.QV_FAV.loadAll || window.QV_FAV.load)().then(function (d) {
       var flat = (d && d.flat) || [];
       var map = {};
       flat.forEach(function (x) { map[x.u] = x; });

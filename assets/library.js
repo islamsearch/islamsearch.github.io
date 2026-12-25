@@ -597,7 +597,27 @@
       });
     });
   }
-  window.QV_FAV = { card: card, load: loadFlat, read: readFav, key: FAV_KEY };
+  /* تحميل كامل لكل الأجزاء — تستخدمه صفحة المفضلة عشان تلاقي أي تلاوة محفوظة */
+  function loadAll() {
+    return fetch('/data/records-meta.json').then(function (r) { return r.json(); }).then(function (meta) {
+      var ps = [];
+      for (var i = 1; i <= Math.max(1, meta.parts || 1); i++) {
+        ps.push(fetch('/data/records-' + i + '.json').then(function (r) { return r.json(); }));
+      }
+      return Promise.all(ps).then(function (list) {
+        var all = [];
+        list.forEach(function (rec) {
+          Object.keys(rec).forEach(function (nm) {
+            rec[nm].forEach(function (r) {
+              all.push({ n: nm, s: r[0], rw: r[1] || '', k: r[2] || '', j: r[3] || [], u: r[4], b: r[5] });
+            });
+          });
+        });
+        return { flat: all };
+      });
+    });
+  }
+  window.QV_FAV = { card: card, load: loadFlat, loadAll: loadAll, read: readFav, key: FAV_KEY };
   if (!hasHost) return;
   loadFlat().then(function (d) {
     surahNames = (d.quran.surahs || []).map(function (x) { return x.n; });
