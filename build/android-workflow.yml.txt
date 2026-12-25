@@ -1,0 +1,38 @@
+name: Build Android APK (TWA)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['twa-manifest.json', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install bubblewrap
+        run: npm install -g @bubblewrap/cli
+      - name: Build and sign APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: 'tartil-build'
+          BUBBLEWRAP_KEY_PASSWORD: 'tartil-build'
+        run: |
+          unset ANDROID_SDK_ROOT
+          yes | bubblewrap build --skipPwaValidation
+          ls -l
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Tartil Android APK
+          body: أحدث نسخة من تطبيق Tartil للأندرويد (TWA).
+          files: app-release-signed.apk
+          fail_on_unmatched_files: false
