@@ -693,7 +693,7 @@ body.qv-has-mini #library #qv-mushaf-panel { height: min(820px, calc(100vh - 160
 /* ===== المكتبة عمود واحد بعد إزالة المصحف ===== */
 #main:has(#library) { max-width: 1088px; }
 #library .qv-wrap { max-width: 1088px; padding-inline: 24px; }
-#library .qv-audio-workspace { display: block; max-width: 1040px; margin-inline: auto; padding: 12px 0 140px; }
+#library .qv-audio-workspace { display: block; max-width: 1040px; margin-inline: auto; padding: 12px 0 20px; }
 #library .qv-audio-tabs, #library #qv-mushaf-panel, #library .qv-mini-open { display: none !important; }
 #library #lib { width: 100%; max-width: 100%; }
 #library .fcard { width: 100%; max-width: 100%; }
@@ -1235,3 +1235,5 @@ body.qv-has-mini #library .qv-audio-workspace { padding-bottom: 150px; }
 @media (max-width: 640px) {
   body.qv-has-mini #library .qv-audio-workspace { padding-bottom: 118px; }
 }
+
+body.qv-has-mini #library .qv-audio-workspace { padding-bottom: 150px; }
