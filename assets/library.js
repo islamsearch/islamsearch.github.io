@@ -264,11 +264,13 @@ function qvSrc(x){
     var body = el('div', 'rbody');
     var head = el('div', 'rhead');
     head.appendChild(el('h3', 'rtitle', surahNames[x.s - 1] || ('سورة ' + x.s)));
-    var dl = document.createElement('a');
-    dl.className = 'ap-dl'; dl.href = x.u; dl.setAttribute('download', '');
-    dl.setAttribute('rel', 'noopener'); dl.setAttribute('aria-label', 'تنزيل التلاوة');
-    dl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
-    head.appendChild(dl);
+    if (!/media\.way2quran\.com/.test(x.u || '')) {
+      var dl = document.createElement('a');
+      dl.className = 'ap-dl'; dl.href = x.u; dl.setAttribute('download', '');
+      dl.setAttribute('rel', 'noopener'); dl.setAttribute('aria-label', 'تنزيل التلاوة');
+      dl.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+      head.appendChild(dl);
+    }
     body.appendChild(head);
     body.appendChild(el('p','rsub', x.n + ' · ' + (x.rw || 'غير مصنف') + ' · ' + (x.k || '—') + ' · ' + ((x.j && x.j.length) ? ('الجزء ' + fmt(x.j[0])) : '')));
     var _rs = qvSrc(x);
