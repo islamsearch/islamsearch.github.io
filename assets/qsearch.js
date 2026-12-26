@@ -18,6 +18,11 @@
       .trim()
       .toLowerCase();
   }
+  function ar(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u066C').replace(/[0-9]/g, function (d) {
+      return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d];
+    });
+  }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -30,7 +35,7 @@
   function group(title, count, html) {
     if (!count) return '';
     return '<section class="qv-res-g"><h2 class="qv-res-h">' + esc(title) +
-      ' <span class="qv-res-c">' + count + '</span></h2>' + html + '</section>';
+      ' <span class="qv-res-c">' + ar(count) + '</span></h2>' + html + '</section>';
   }
 
   function paint() {
@@ -69,9 +74,9 @@
       return row(x.u, x.n, x.k);
     }).join(''));
     html += group('روايات', riw.length, riw.slice(0, 10).map(function (x) {
-      return row('/riwayat/' + x.s + '/', x.n, (x.c ? x.c + ' تلاوة' : ''));
+      return row('/riwayat/' + x.s + '/', x.n, (x.c ? ar(x.c) + ' تلاوة' : ''));
     }).join(''));
-    if (rec.length > 12) html += '<p class="qv-res-more">وفيه ' + (rec.length - 12) + ' قارئ كمان — كمّل الاسم.</p>';
+    if (rec.length > 12) html += '<p class="qv-res-more">وفيه ' + ar(rec.length - 12) + ' قارئ كمان — كمّل الاسم.</p>';
     out.innerHTML = html;
   }
 
