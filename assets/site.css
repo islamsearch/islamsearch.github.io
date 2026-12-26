@@ -890,3 +890,9 @@ body.qv-drawer-lock{overflow:auto}
 .rsrc{font-size:.72rem;color:#8a8579;margin:2px 0 0;line-height:1.7}
 .rsrc a{color:#8a8579;text-decoration:underline;text-underline-offset:2px}
 @media (prefers-color-scheme:dark){.rsrc,.rsrc a{color:#9a948a}}
+
+/* بحث فوري داخل الصفحة */
+.qv-res-h{font-size:.92rem;color:var(--muted);margin:14px 0 4px;font-weight:600;line-height:1.9}
+.qv-res-c{color:var(--muted);font-weight:400;font-size:.8rem}
+.qv-res-empty{color:var(--muted);font-size:.9rem;padding:16px 4px;line-height:1.9}
+.qv-res-more{color:var(--muted);font-size:.8rem;padding:2px 4px 12px}
