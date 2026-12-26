@@ -13,6 +13,11 @@
 .qv-row .sz{color:var(--qv-muted);font-size:.78rem;white-space:nowrap}
 .qv-player{background:var(--text);border:1px solid var(--qv-line);border-radius:var(--qv-radius);padding:1rem 1.1rem;margin:0 0 1rem}
 .qv-player audio{width:100%;direction:ltr;display:block}
+.qv-pbar{display:flex;align-items:center;gap:.7rem}
+.qv-pp{flex:0 0 auto;min-width:2.6rem;height:2.6rem;border:1px solid var(--qv-line);background:transparent;color:inherit;border-radius:999px;font-size:1rem;cursor:pointer}
+.qv-seek{flex:1 1 auto;accent-color:currentColor;direction:ltr}
+.qv-time{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:.8rem;opacity:.75;direction:ltr}
+.qv-player-w2q audio{display:none}
 .qv-player-foot{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;color:var(--qv-muted);margin-top:.6rem;flex-wrap:wrap}
 .qv-section-head .qv-count{color:var(--qv-muted);font-size:.85rem}
 .qv-ways{list-style:none;margin:-.15rem 0 .6rem;padding:0 .7rem;font-size:.78rem;color:var(--qv-muted)}

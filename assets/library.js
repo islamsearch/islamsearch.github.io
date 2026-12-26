@@ -312,10 +312,11 @@ function qvSrc(x){
     var moPop = el('div', 'ap-pop ap-pop-more');
     var cpL = el('button', 'ap-btn', 'نسخ الرابط'); cpL.type = 'button';
     var dnl = document.createElement('a');
+    var w2q = /media\.way2quran\.com/.test(x.u || '');
     dnl.className = 'ap-btn'; dnl.href = x.u; dnl.setAttribute('download', ''); dnl.textContent = 'تنزيل';
     rp.textContent = 'تكرار'; sh.textContent = 'مشاركة'; mb.textContent = 'الصوت';
     dnl.textContent = 'تنزيل';
-    moPop.appendChild(cpL); moPop.appendChild(dnl); moPop.appendChild(sh); moPop.appendChild(rp); moPop.appendChild(mb);
+    moPop.appendChild(cpL); if (!w2q) moPop.appendChild(dnl); moPop.appendChild(sh); moPop.appendChild(rp); moPop.appendChild(mb);
     btns.appendChild(pb); btns.appendChild(b10); btns.appendChild(f10); btns.appendChild(fv); btns.appendChild(mo);
     function shareLink() { return location.origin + '/?reciter=' + encodeURIComponent(x.n) + '&surah=' + x.s; }
     rp.addEventListener('click', function () {
